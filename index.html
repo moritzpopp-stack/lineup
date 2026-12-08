@@ -140,6 +140,8 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wk i{display:block;width:100%;max-width:34px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
 .wk i.dl{background:var(--mut)}
 .wk div.cw span{color:var(--ink);font-weight:700}
+.rst{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;cursor:pointer;background:var(--card);border:1.5px solid var(--line);font-weight:600;padding:0 16px;font-size:16px;color:var(--ink);margin:0}
+.bkn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;margin-bottom:12px}.bkn button{background:var(--ink);color:var(--bg);font-weight:700;padding:0 14px;font-size:14px}
 .exp{background:var(--ink);color:var(--bg);font-weight:700;padding:0 20px;margin-top:14px}
 .msg{font-size:13px;color:var(--mut);margin-top:6px}
 </style>
@@ -170,7 +172,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v1.5 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v1.6 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -335,6 +337,7 @@ function renderPlan(){
   const w=VIEW,i=winfo(Math.max(0,w)),t=today(),s=weekStats(w),mon=D0+w*7,first=Math.max(mon,PREP),prep=w<0;
   let h=prep?`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week" disabled style="opacity:.3">‹</button><div class="t"><b>Prep week</b><span>${nice(first,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · build your own sessions</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`:`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week">‹</button><div class="t"><b>Week ${i.wk} · Block ${i.block}${i.deload?'<span class="pill">easy</span>':""}</b><span>${nice(mon,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · Cycle ${i.cycle}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`;
   if(w!==cwk())h+=`<button class="today" data-wk="0">Back to this week</button>`;
+  if(needBk())h+=`<div class="bkn"><span>${lastBk()?"Your last backup is over 2 weeks old.":"You have no backup yet."}</span><button data-tab="stats">Back up</button></div>`;
   if(prep)h+=`<div class="start-note">Prep week: no fixed sessions yet. Use <b>+</b> on each day to add what you do, to get used to the app. The real plan starts on <b>${nice(D0,{weekday:"long",day:"numeric",month:"long"})}</b>.</div>`;
   h+=`<div class="prog"><div class="row"><span>This week</span><b>${prep?s.extra+" done":s.done+"/"+s.tot}</b></div><div class="bar"><i style="width:${s.pct}%"></i></div><div class="cats">${Object.keys(CAT).filter(k=>s.c[k]).map(k=>`<span style="--c:${CAT[k][1]}">${CAT[k][0]} ${s.c[k][1]?s.c[k][0]+"/"+s.c[k][1]:s.c[k][0]}</span>`).join("")}${s.extra&&!prep?`<span style="--c:var(--ink)">+${s.extra} extra</span>`:""}</div></div>`;
   for(let d=0;d<7;d++){const n=mon+d;if(n<first)continue;const sl=slotsOf(n);
@@ -411,6 +414,26 @@ function totals(){let surf=0,cardio=0,km=0,min=0,str=0,stretch=0,heat=0,free=0;
   for(const e of Object.values(E)){if(!e.done)continue;if(e.k==="surf")surf++;if(e.k==="heat")heat++;if(e.k==="stretch")stretch++;if(e.k==="free")free++;if(e.k==="str")str++;if(e.k==="cardio"){cardio++;km+=parseFloat(e.km)||0;min+=parseFloat(e.min)||0}}
   return{surf,cardio,km,min,str,stretch,heat,free}}
 function streak(){const cw=widxOf(today());let s=0;for(let w=cw-1;w>=0;w--){if(weekStats(w).pct>=75)s++;else break}if(cw>=0&&weekStats(cw).pct>=75)s++;return s}
+const lastBk=()=>{try{return Number(localStorage.getItem("lineup-lastbackup"))||0}catch(e){return 0}};
+function needBk(){const n=Object.values(E).filter(e=>e.done).length+RUNS.length;if(n<5)return false;const l=lastBk();return !l||Date.now()-l>14*864e5}
+async function saveBackup(){const m=$("bkmsg");
+  const data=JSON.stringify({app:"lineup",v:1,saved:new Date().toISOString(),entries:E,runs:RUNS});
+  const name="Lineup-backup-"+ymd(today())+".json";
+  const done=()=>{try{localStorage.setItem("lineup-lastbackup",String(Date.now()))}catch(e){}if(m)m.textContent="Backup saved: "+name;render()};
+  try{
+    const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+    if(dl){await dl.save({filename:name,data});done();return}
+    const f=typeof File!=="undefined"?new File([data],name,{type:"application/json"}):null;
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Lineup backup"});done();return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();done();
+  }catch(e){if(m)m.textContent=(e&&(e.code==="declined"||e.name==="AbortError"))?"Backup cancelled.":"The backup could not be saved here."}}
+async function restoreBackup(file){const m=$("bkmsg");
+  try{const j=JSON.parse(await file.text());if(!j||j.app!=="lineup"||typeof j.entries!=="object"||!Array.isArray(j.runs))throw 0;
+    let ne=0,nr=0;
+    for(const k in j.entries){const x=j.entries[k];if(!x||typeof x!=="object"||x.key!==k)continue;const cur=E[k];if(!cur||(x.upd||0)>(cur.upd||0)){E[k]=x;ne++;if(db)db.collection("entries").doc(did(k)).set(x).catch(()=>{})}}
+    const ids=new Set(RUNS.map(x=>x.id));for(const x of j.runs){if(x&&x.id&&!ids.has(x.id)&&typeof x.ms==="number"){RUNS.push(x);nr++;if(db)db.collection("runs").doc(x.id).set(x).catch(()=>{})}}
+    RUNS.sort((a,b)=>a.ts-b.ts);saveLocal();render();const mm=$("bkmsg");if(mm)mm.textContent="Restored: "+ne+" sessions, "+nr+" workout times.";
+  }catch(e){if(m)m.textContent="That file is not a Lineup backup."}}
 function renderStats(){
   const cw=Math.max(0,widxOf(today())),ws=weekStats(cwk()),tt=totals(),from=Math.max(0,cw-11),prepNow=widxOf(today())<0;
   const weeks=[];for(let w=from;w<=Math.max(cw,from+11);w++)weeks.push(w);
@@ -420,7 +443,8 @@ function renderStats(){
   <div class="box"><h3>Weeks</h3><div class="wk">${weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">Share of planned sessions done per week. Grey = easy week.</div></div>
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
-  <button class="exp" id="exp">Export stats as PDF</button><div class="msg" id="expmsg"></div>`;
+  <button class="exp" id="exp">Export stats as PDF</button><div class="msg" id="expmsg"></div>
+  <div class="box"><h3>Backup</h3><p class="msg" style="margin-top:0">Your training data lives on this phone. Save a backup file now and then (e.g. to iCloud Drive or send it to Dad), so nothing gets lost with a new phone.</p><div class="acts" style="margin-top:8px"><button class="pri" id="bk">Save backup</button><label class="sec rst" for="rsf">Restore backup</label><input type="file" id="rsf" accept=".json,application/json" class="hide"></div><div class="msg" id="bkmsg">${lastBk()?"Last backup: "+esc(new Date(lastBk()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"No backup saved yet."}</div></div>`;
 }
 async function exportPdf(){
   const m=$("expmsg");m.textContent="Building PDF…";
@@ -502,10 +526,13 @@ document.addEventListener("click",ev=>{
   else if(d.del){delE(d.del);closeSheet();renderPlan()}
   else if(d.wsel!==undefined){WSEL=d.wsel||null;renderWos();scrollTo(0,0)}
   else if(b.id==="exp")exportPdf();
+  else if(b.id==="bk")saveBackup();
   else if(b.id==="nxw"){R.qi++;beginWo()}
   else if(b.id==="endrun")endRun();
 });
 $("go").onclick=next;
+document.addEventListener("change",e=>{if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 $("pause").onclick=()=>{if(!R)return;if(R.paused){R.t0=performance.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
