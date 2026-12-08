@@ -50,6 +50,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .tabs button[aria-selected=true]{color:var(--ink);border-top-color:var(--acc)}
 </style>
 <header class="hd"><div class="in"><div class="brand"><img src="icons/logo-96.png" width="40" height="40" alt=""><h1>Lineup</h1></div><div class="cy" id="cy"></div></div></header>
+<style>
+.login{position:fixed;inset:0;z-index:40;background:#141518;color:#f1f0ec;display:flex;align-items:center;justify-content:center;padding:24px}
+.lbox{width:100%;max-width:360px;text-align:center}
+.lbox img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 10px}
+.lbox h1{font-size:52px;font-weight:900}
+.lbox p{color:#b9bbc0;margin:6px 0 18px}
+.lbox input{display:block;width:100%;font-size:16px;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1.5px solid #34363c;background:#1f2024;color:#f1f0ec}
+.lgo{width:100%;background:var(--acc);color:#fff;font-weight:800;font-size:18px;min-height:52px;margin-top:4px}
+.lnk{display:block;width:100%;color:#b9bbc0;font-size:14px;text-decoration:underline;margin-top:6px}
+.lmsg{min-height:22px;color:#ffb3d6!important;font-size:14px}
+</style>
+<section id="login" class="login hide" role="dialog" aria-label="Sign in"><div class="lbox"><img src="icons/icon-192.png" alt=""><h1>Lineup</h1><p>Sign in to save your training in the cloud.</p>
+<form id="lform"><input id="lem" type="email" autocomplete="username" placeholder="Email" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" required><button class="lgo" type="submit">Sign in</button></form>
+<button class="lnk" id="lreset">Forgot password?</button><button class="lnk" id="lskip">Use without account (saved only on this phone)</button><p class="lmsg" id="lmsg"></p></div></section>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Plan</button><button role="tab" data-tab="wos" aria-selected="false">Workouts</button><button role="tab" data-tab="stats" aria-selected="false">Stats</button></nav>
 
 <style>
@@ -172,7 +186,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v1.6 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v2.0 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -306,6 +320,7 @@ function slotsOf(n){
 
 /* ---------- data ---------- */
 let E={},RUNS=[];
+let SYNC={mode:"local",user:null,state:""},FB=null;
 try{E=JSON.parse(localStorage.getItem("lineup-entries-v1")||"{}");RUNS=JSON.parse(localStorage.getItem("lineup-runs-v1")||"[]")}catch(e){}
 let db=null;
 const saveLocal=()=>{try{localStorage.setItem("lineup-entries-v1",JSON.stringify(E));localStorage.setItem("lineup-runs-v1",JSON.stringify(RUNS))}catch(e){}};
@@ -415,7 +430,7 @@ function totals(){let surf=0,cardio=0,km=0,min=0,str=0,stretch=0,heat=0,free=0;
   return{surf,cardio,km,min,str,stretch,heat,free}}
 function streak(){const cw=widxOf(today());let s=0;for(let w=cw-1;w>=0;w--){if(weekStats(w).pct>=75)s++;else break}if(cw>=0&&weekStats(cw).pct>=75)s++;return s}
 const lastBk=()=>{try{return Number(localStorage.getItem("lineup-lastbackup"))||0}catch(e){return 0}};
-function needBk(){const n=Object.values(E).filter(e=>e.done).length+RUNS.length;if(n<5)return false;const l=lastBk();return !l||Date.now()-l>14*864e5}
+function needBk(){if(SYNC.user)return false;const n=Object.values(E).filter(e=>e.done).length+RUNS.length;if(n<5)return false;const l=lastBk();return !l||Date.now()-l>14*864e5}
 async function saveBackup(){const m=$("bkmsg");
   const data=JSON.stringify({app:"lineup",v:1,saved:new Date().toISOString(),entries:E,runs:RUNS});
   const name="Lineup-backup-"+ymd(today())+".json";
@@ -444,6 +459,7 @@ function renderStats(){
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
   <button class="exp" id="exp">Export stats as PDF</button><div class="msg" id="expmsg"></div>
+  ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Your training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p><div class="acts"><button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
   <div class="box"><h3>Backup</h3><p class="msg" style="margin-top:0">Your training data lives on this phone. Save a backup file now and then (e.g. to iCloud Drive or send it to Dad), so nothing gets lost with a new phone.</p><div class="acts" style="margin-top:8px"><button class="pri" id="bk">Save backup</button><label class="sec rst" for="rsf">Restore backup</label><input type="file" id="rsf" accept=".json,application/json" class="hide"></div><div class="msg" id="bkmsg">${lastBk()?"Last backup: "+esc(new Date(lastBk()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"No backup saved yet."}</div></div>`;
 }
 async function exportPdf(){
@@ -527,30 +543,67 @@ document.addEventListener("click",ev=>{
   else if(d.wsel!==undefined){WSEL=d.wsel||null;renderWos();scrollTo(0,0)}
   else if(b.id==="exp")exportPdf();
   else if(b.id==="bk")saveBackup();
+  else if(b.id==="lreset")doReset();
+  else if(b.id==="lskip"){try{localStorage.setItem("lineup-nologin","1")}catch(e){}hideLogin()}
+  else if(b.id==="lin"){try{localStorage.removeItem("lineup-nologin")}catch(e){}showLogin()}
+  else if(b.id==="lout"){if(FB){FB.auth.signOut();E={};RUNS=[];saveLocal();render()}}
   else if(b.id==="nxw"){R.qi++;beginWo()}
   else if(b.id==="endrun")endRun();
 });
 $("go").onclick=next;
+document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e)});
 document.addEventListener("change",e=>{if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 $("pause").onclick=()=>{if(!R)return;if(R.paused){R.t0=performance.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 
-/* ---------- shared storage ---------- */
-(async()=>{try{
-  if(!window.claude||!window.claude.use)return;db=await window.claude.use("db");if(!db)return;
-  let firstE=true,firstR=true;
-  db.collection("entries").onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
-    const srv={};for(const d of snap.docs){const x=d.data();if(x&&x.key)srv[x.key]=Object.assign({},x)}
-    if(firstE&&!(snap.metadata&&snap.metadata.fromCache)){firstE=false;for(const k in E){if(!srv[k]){db.collection("entries").doc(did(k)).set(E[k]).catch(()=>{});srv[k]=E[k]}}}
-    E=srv;saveLocal();if(!R&&$("ov").classList.contains("hide"))render()},()=>{});
-  db.collection("runs").onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
-    const srv=snap.docs.map(d=>Object.assign({},d.data())).filter(x=>x&&x.id);
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+/* ---------- shared storage: Claude db or Firebase ---------- */
+let UNSUB=[];
+const okSnap=s=>!(s.metadata&&s.metadata.fromCache&&!s.docs.length);
+function attach(d){
+  detach();db=d;let firstE=true,firstR=true;
+  UNSUB.push(db.collection("entries").onSnapshot(snap=>{if(!okSnap(snap))return;
+    const srv={};for(const x0 of snap.docs){const x=x0.data();if(x&&x.key)srv[x.key]=Object.assign({},x)}
+    if(firstE&&!(snap.metadata&&snap.metadata.fromCache)){firstE=false;for(const k in E){if(!srv[k]||(E[k].upd||0)>(srv[k].upd||0)){db.collection("entries").doc(did(k)).set(E[k]).catch(()=>{});srv[k]=E[k]}}}
+    E=srv;saveLocal();syncMsg();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
+  UNSUB.push(db.collection("runs").onSnapshot(snap=>{if(!okSnap(snap))return;
+    const srv=snap.docs.map(x=>Object.assign({},x.data())).filter(x=>x&&x.id);
     if(firstR&&!(snap.metadata&&snap.metadata.fromCache)){firstR=false;const ids=new Set(srv.map(x=>x.id));for(const x of RUNS)if(!ids.has(x.id)){db.collection("runs").doc(x.id).set(x).catch(()=>{});srv.push(x)}}
-    RUNS=srv.sort((a,b)=>a.ts-b.ts);saveLocal();if(!R&&$("ov").classList.contains("hide"))render()},()=>{});
+    RUNS=srv.sort((a,b)=>a.ts-b.ts);saveLocal();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
+}
+function detach(){for(const u of UNSUB){try{u()}catch(e){}}UNSUB=[];db=null}
+function syncMsg(s){if(s)SYNC.state=s;else if(SYNC.state!=="error")SYNC.state="ok"}
+const FB_CONFIG={apiKey:"AIzaSyDETur0Y_HDd8FVhk9eNweByLHeQYMUhaw",authDomain:"lineup-a9724.firebaseapp.com",projectId:"lineup-a9724",storageBucket:"lineup-a9724.firebasestorage.app",messagingSenderId:"47959295780",appId:"1:47959295780:web:4846547a3f0d3c2e18d5b1"};
+const FB_V="10.14.1";
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function startFirebase(){
+  SYNC.mode="firebase";
+  try{for(const m of["app","auth","firestore"])await loadJs(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`)}catch(e){SYNC.state="offline";loginGate();return}
+  const app=firebase.initializeApp(FB_CONFIG);const fs=firebase.firestore();
+  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  FB={auth:firebase.auth(),fs};
+  FB.auth.onAuthStateChanged(u=>{SYNC.user=u?u.email:null;
+    if(u){hideLogin();SYNC.state="";attach({collection:n=>fs.collection("athletes/lara/"+n)})}else{detach();loginGate()}
+    if(!R)render()});
+}
+function skipLogin(){try{return localStorage.getItem("lineup-nologin")==="1"}catch(e){return false}}
+function loginGate(){if(SYNC.user||skipLogin())return;showLogin()}
+function showLogin(){$("login").classList.remove("hide")}
+function hideLogin(){$("login").classList.add("hide")}
+async function doLogin(ev){ev.preventDefault();const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw").value;
+  if(!FB){m.textContent="No connection to the server. Check your internet and reload.";return}
+  m.textContent="Signing in…";
+  try{await FB.auth.signInWithEmailAndPassword(em,pw);try{localStorage.removeItem("lineup-nologin")}catch(e){}m.textContent=""}
+  catch(e){m.textContent=(e&&/wrong-password|invalid-credential|user-not-found|invalid-email/.test(e.code||""))?"Email or password is wrong.":(e&&e.code==="auth/network-request-failed")?"No internet connection.":"Sign-in failed. Try again."}}
+async function doReset(){const m=$("lmsg"),em=$("lem").value.trim();if(!em){m.textContent="Type your email first, then tap Forgot password.";return}
+  if(!FB){m.textContent="No connection to the server.";return}
+  try{await FB.auth.sendPasswordResetEmail(em);m.textContent="We sent you an email to reset your password."}catch(e){m.textContent="Could not send the email. Check the address."}}
+(async()=>{try{
+  if(/github\.io$/.test(location.hostname)||new URLSearchParams(location.search).has("fb")){await startFirebase();return}
+  if(!window.claude||!window.claude.use)return;const d=await window.claude.use("db");if(!d)return;SYNC.mode="claude";attach(d);
 }catch(e){}})();
 }
 </script>
