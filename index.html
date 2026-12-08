@@ -196,7 +196,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.3 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.4 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -344,9 +344,12 @@ loadLocal();
 let db=null;
 const saveLocal=()=>{try{localStorage.setItem(lk("lineup-entries-v1"),JSON.stringify(E));localStorage.setItem(lk("lineup-runs-v1"),JSON.stringify(RUNS))}catch(e){}};
 const did=k=>k.replace(/[|]/g,"_");
-function putE(e){e.ts=e.ts||Date.now();e.upd=Date.now();E[e.key]=e;saveLocal();if(db){db.collection("entries").doc(did(e.key)).set(e).catch(()=>{})}}
-function delE(k){delete E[k];saveLocal();if(db){db.collection("entries").doc(did(k)).delete().catch(()=>{})}}
-function putRun(x){RUNS.push(x);saveLocal();if(db){db.collection("runs").doc(x.id).set(x).catch(()=>{})}}
+const clean=o=>JSON.parse(JSON.stringify(o));
+const dbSet=(c,id,o)=>{if(!db)return;try{const r=db.collection(c).doc(id).set(clean(o));if(r&&r.catch)r.catch(()=>syncMsg("error"))}catch(e){syncMsg("error")}};
+const dbDel=(c,id)=>{if(!db)return;try{const r=db.collection(c).doc(id).delete();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+function putE(e){e=clean(e);e.ts=e.ts||Date.now();e.upd=Date.now();E[e.key]=e;saveLocal();dbSet("entries",did(e.key),e)}
+function delE(k){delete E[k];saveLocal();dbDel("entries",did(k))}
+function putRun(x){x=clean(x);RUNS.push(x);saveLocal();dbSet("runs",x.id,x)}
 const best=g=>RUNS.filter(x=>x.g===g).reduce((m,x)=>m===null||x.ms<m?x.ms:m,null);
 const fmt=ms=>{if(ms==null)return"–";const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=String(t%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s};
 const subOf=sl=>{const e=E[sl.key]||{};if(sl.k==="str"){const w=W(sl.wo),b=best(sl.wo);return (e.done&&e.ms?"Done in "+fmt(e.ms):reps(w)+" reps · score "+score(w)+(w.big?" · big wave":""))+(b!=null?" · best "+fmt(b):"")}
@@ -467,8 +470,8 @@ async function saveBackup(){const m=$("bkmsg");
 async function restoreBackup(file){const m=$("bkmsg");
   try{const j=JSON.parse(await file.text());if(!j||j.app!=="lineup"||typeof j.entries!=="object"||!Array.isArray(j.runs))throw 0;
     let ne=0,nr=0;
-    for(const k in j.entries){const x=j.entries[k];if(!x||typeof x!=="object"||x.key!==k)continue;const cur=E[k];if(!cur||(x.upd||0)>(cur.upd||0)){E[k]=x;ne++;if(db)db.collection("entries").doc(did(k)).set(x).catch(()=>{})}}
-    const ids=new Set(RUNS.map(x=>x.id));for(const x of j.runs){if(x&&x.id&&!ids.has(x.id)&&typeof x.ms==="number"){RUNS.push(x);nr++;if(db)db.collection("runs").doc(x.id).set(x).catch(()=>{})}}
+    for(const k in j.entries){const x=j.entries[k];if(!x||typeof x!=="object"||x.key!==k)continue;const cur=E[k];if(!cur||(x.upd||0)>(cur.upd||0)){E[k]=x;ne++;dbSet("entries",did(k),x)}}
+    const ids=new Set(RUNS.map(x=>x.id));for(const x of j.runs){if(x&&x.id&&!ids.has(x.id)&&typeof x.ms==="number"){RUNS.push(x);nr++;if(db)dbSet("runs",x.id,x)}}
     RUNS.sort((a,b)=>a.ts-b.ts);saveLocal();render();const mm=$("bkmsg");if(mm)mm.textContent="Restored: "+ne+" sessions, "+nr+" workout times.";
   }catch(e){if(m)m.textContent="That file is not a Lineup backup."}}
 function renderStats(){
@@ -602,11 +605,11 @@ function attach(d){
   detach();db=d;let firstE=true,firstR=true;
   UNSUB.push(db.collection("entries").onSnapshot(snap=>{if(!okSnap(snap))return;
     const srv={};for(const x0 of snap.docs){const x=x0.data();if(x&&x.key)srv[x.key]=Object.assign({},x)}
-    if(firstE&&!(snap.metadata&&snap.metadata.fromCache)){firstE=false;for(const k in E){if(!srv[k]||(E[k].upd||0)>(srv[k].upd||0)){db.collection("entries").doc(did(k)).set(E[k]).catch(()=>{});srv[k]=E[k]}}}
+    if(firstE&&!(snap.metadata&&snap.metadata.fromCache)){firstE=false;for(const k in E){if(!srv[k]||(E[k].upd||0)>(srv[k].upd||0)){dbSet("entries",did(k),E[k]);srv[k]=E[k]}}}
     E=srv;saveLocal();syncMsg();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
   UNSUB.push(db.collection("runs").onSnapshot(snap=>{if(!okSnap(snap))return;
     const srv=snap.docs.map(x=>Object.assign({},x.data())).filter(x=>x&&x.id);
-    if(firstR&&!(snap.metadata&&snap.metadata.fromCache)){firstR=false;const ids=new Set(srv.map(x=>x.id));for(const x of RUNS)if(!ids.has(x.id)){db.collection("runs").doc(x.id).set(x).catch(()=>{});srv.push(x)}}
+    if(firstR&&!(snap.metadata&&snap.metadata.fromCache)){firstR=false;const ids=new Set(srv.map(x=>x.id));for(const x of RUNS)if(!ids.has(x.id)){dbSet("runs",x.id,x);srv.push(x)}}
     RUNS=srv.sort((a,b)=>a.ts-b.ts);saveLocal();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
 }
 function detach(){for(const u of UNSUB){try{u()}catch(e){}}UNSUB=[];db=null}
@@ -620,7 +623,7 @@ let PENDING_INVITE="",AUTHU=null,BOARD=null,BOARDT=0;
 async function startFirebase(){
   SYNC.mode="firebase";
   try{for(const m of["app","auth","firestore"])await loadJs(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`)}catch(e){SYNC.state="offline";loginGate();return}
-  firebase.initializeApp(FB_CONFIG);const fs=firebase.firestore();
+  firebase.initializeApp(FB_CONFIG);const fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true})}catch(e){}
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   FB={auth:firebase.auth(),fs};
   FB.auth.onAuthStateChanged(async u=>{AUTHU=u;SYNC.user=u?u.email:null;
