@@ -59,11 +59,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lbox input{display:block;width:100%;font-size:16px;padding:12px 14px;margin-bottom:10px;border-radius:12px;border:1.5px solid #34363c;background:#1f2024;color:#f1f0ec}
 .lgo{width:100%;background:var(--acc);color:#fff;font-weight:800;font-size:18px;min-height:52px;margin-top:4px}
 .lnk{display:block;width:100%;color:#b9bbc0;font-size:14px;text-decoration:underline;margin-top:6px}
+.pbox{text-align:left;max-height:100vh;overflow:auto;padding:10px 0}.pbox h1,.pbox>p{text-align:center}
+.pbox label{display:block;font-size:13px;font-weight:600;color:#b9bbc0;margin:12px 0 4px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg2 button{background:#1f2024;border:1.5px solid #34363c;color:#f1f0ec;text-align:left;padding:10px;display:flex;flex-direction:column;gap:2px;min-height:76px}
+.seg2 button small{color:#9c9da3;font-size:12px;line-height:1.3}.seg2 button[aria-pressed=true]{border-color:var(--acc);background:#2a1622}
+.cols{display:flex;gap:10px;flex-wrap:wrap}.cols button{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid transparent}.cols button[aria-pressed=true]{border-color:#f1f0ec;box-shadow:0 0 0 2px #141518 inset}
+#ath{background:#1f2024;color:#f1f0ec;border:1.5px solid #34363c;border-radius:8px;font-size:14px;padding:4px 8px;margin-right:8px;min-height:34px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
 .lmsg{min-height:22px;color:#ffb3d6!important;font-size:14px}
 </style>
 <section id="login" class="login hide" role="dialog" aria-label="Sign in"><div class="lbox"><img src="icons/icon-192.png" alt=""><h1>Lineup</h1><p>Sign in to save your training in the cloud.</p>
-<form id="lform"><input id="lem" type="email" autocomplete="username" placeholder="Email" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" required><button class="lgo" type="submit">Sign in</button></form>
-<button class="lnk" id="lreset">Forgot password?</button><button class="lnk" id="lskip">Use without account (saved only on this phone)</button><p class="lmsg" id="lmsg"></p></div></section>
+<form id="lform"><input id="lem" type="email" autocomplete="username" placeholder="Email" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" required><div id="linvw" class="hide"><input id="linv" autocomplete="off" placeholder="Invite code"></div><button class="lgo" id="lgob" type="submit">Sign in</button></form>
+<button class="lnk" id="lreg">New here? Create an account with an invite code</button><button class="lnk" id="lreset">Forgot password?</button><button class="lnk" id="lskip">Use without account (saved only on this phone)</button><p class="lmsg" id="lmsg"></p></div></section>
+<section id="prof" class="login hide" role="dialog" aria-label="Profile"></section>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Plan</button><button role="tab" data-tab="wos" aria-selected="false">Workouts</button><button role="tab" data-tab="stats" aria-selected="false">Stats</button></nav>
 
 <style>
@@ -186,7 +194,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v2.0 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.0 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -299,18 +307,19 @@ const T=[
  [{k:"surf"},{k:"stretch"}],
  [{k:"surf"},{k:"heat",s:"Competition training"},{k:"stretch"}]
 ];
-const START=[2026,11,14];
 const dnum=(y,m,d)=>Math.round(Date.UTC(y,m,d)/864e5);
-const D0=dnum(...START);
-const PREP=dnum(2026,11,8);
+let PROF={name:"Lara",plan:"surf",start:"2026-12-14",since:"2026-12-08",color:"#ff188e"};
+let D0=0,PREP=0,FREE=false;
 const today=()=>{const d=new Date();return dnum(d.getFullYear(),d.getMonth(),d.getDate())};
 const ymd=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
 const nice=(n,o)=>new Date(n*864e5).toLocaleDateString("en-GB",Object.assign({timeZone:"UTC"},o||{weekday:"short",day:"numeric",month:"short"}));
 const dOf=s=>{const d=String(s).split("-").map(Number);return dnum(d[0],d[1]-1,d[2])};
 const widxOf=n=>Math.floor((n-D0)/7);
+function applyProf(){D0=dOf(PROF.start);if(PROF.plan==="free"){const wd=new Date(D0*864e5).getUTCDay();D0-=(wd+6)%7}PREP=Math.min(D0,dOf(PROF.since||PROF.start));FREE=PROF.plan==="free"}
+applyProf();
 const winfo=w=>{const ww=((w%12)+12)%12;return{cycle:Math.floor(w/12)+1,wk:ww+1,block:Math.floor(ww/4)+1,pl:PLAN[ww],deload:!!PLAN[ww][2]}};
 function slotsOf(n){
-  if(n<D0)return Object.values(E).filter(e=>e.extra&&e.date===ymd(n)).sort((a,b)=>a.ts-b.ts).map(e=>({key:e.key,date:e.date,k:e.k,wo:e.wo,extra:1}));
+  if(FREE||n<D0)return Object.values(E).filter(e=>e.extra&&e.date===ymd(n)).sort((a,b)=>a.ts-b.ts).map(e=>({key:e.key,date:e.date,k:e.k,wo:e.wo,extra:1}));
   const w=widxOf(n),dow=n-D0-w*7,inf=winfo(w),key=ymd(n);
   const base=T[dow].map((s,i)=>Object.assign({key:key+"|"+i,date:key,k:s.k,s:s.s},s.k==="str"?{wo:inf.pl[s.p]}:{})).filter(s=>!(E[s.key]&&E[s.key].mv&&E[s.key].mv!==key));
   const mvin=Object.values(E).filter(e=>!e.extra&&e.mv===key&&e.key.split("|")[0]!==key).sort((a,b)=>a.key<b.key?-1:1).map(e=>({key:e.key,date:key,k:e.k,wo:e.wo,s:e.s,from:e.key.split("|")[0]}));
@@ -321,9 +330,12 @@ function slotsOf(n){
 /* ---------- data ---------- */
 let E={},RUNS=[];
 let SYNC={mode:"local",user:null,state:""},FB=null;
-try{E=JSON.parse(localStorage.getItem("lineup-entries-v1")||"{}");RUNS=JSON.parse(localStorage.getItem("lineup-runs-v1")||"[]")}catch(e){}
+let CUR="",ME="",ISCOACH=false,ATHS={};
+const lk=n=>n+(CUR?"-"+CUR:"");
+function loadLocal(){E={};RUNS=[];try{E=JSON.parse(localStorage.getItem(lk("lineup-entries-v1"))||"{}");RUNS=JSON.parse(localStorage.getItem(lk("lineup-runs-v1"))||"[]")}catch(e){}}
+loadLocal();
 let db=null;
-const saveLocal=()=>{try{localStorage.setItem("lineup-entries-v1",JSON.stringify(E));localStorage.setItem("lineup-runs-v1",JSON.stringify(RUNS))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(lk("lineup-entries-v1"),JSON.stringify(E));localStorage.setItem(lk("lineup-runs-v1"),JSON.stringify(RUNS))}catch(e){}};
 const did=k=>k.replace(/[|]/g,"_");
 function putE(e){e.ts=e.ts||Date.now();e.upd=Date.now();E[e.key]=e;saveLocal();if(db){db.collection("entries").doc(did(e.key)).set(e).catch(()=>{})}}
 function delE(k){delete E[k];saveLocal();if(db){db.collection("entries").doc(did(k)).delete().catch(()=>{})}}
@@ -336,11 +348,13 @@ const subOf=sl=>{const e=E[sl.key]||{};if(sl.k==="str"){const w=W(sl.wo),b=best(
  if(e.note)return e.note;return sl.s||({surf:"Tap to add a note",cardio:"Run, bike or swim",stretch:"15–20 min after training",heat:"",free:"Tap to say what you did"})[sl.k]||""};
 
 /* ---------- header ---------- */
-const cwk=()=>Math.max(-1,widxOf(today()));
+const minW=()=>widxOf(PREP);
+const cwk=()=>Math.max(minW(),widxOf(today()));
 let VIEW=cwk();
-function renderHead(){const t=today(),w=widxOf(t);
-  if(w<0){$("cy").innerHTML=`<b>Prep week</b> · plan starts ${nice(D0)}`;return}
-  const i=winfo(w);$("cy").innerHTML=`Cycle ${i.cycle} · <b>Week ${i.wk}/12</b> · Block ${i.block}${i.deload?'<span class="pill">easy week</span>':""}`}
+function renderHead(){const t=today(),w=widxOf(t),nm=CUR?`<b>${esc(PROF.name)}</b> · `:"";
+  const sw=ISCOACH&&Object.keys(ATHS).length>1?`<select id="ath" aria-label="Athlete">${Object.entries(ATHS).map(([u,a])=>`<option value="${esc(u)}"${u===CUR?" selected":""}>${esc(a.name||"Athlete")}</option>`).join("")}</select>`:"";
+  let s;if(FREE)s=`${nm}free plan`;else if(w<0)s=`${nm}Prep week · plan starts ${nice(D0)}`;else{const i=winfo(w);s=`${nm}Cycle ${i.cycle} · <b>Week ${i.wk}/12</b> · Block ${i.block}${i.deload?'<span class="pill">easy week</span>':""}`}
+  $("cy").innerHTML=sw+`<span>${s}</span>`}
 
 /* ---------- plan view ---------- */
 const CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
@@ -349,11 +363,12 @@ function weekStats(w){let tot=0,done=0,extra=0;const c={};
     if(sl.extra){if(ok){extra++;c[sl.k][0]++}continue}tot++;c[sl.k][1]++;if(ok){done++;c[sl.k][0]++}}}
   return{tot,done,extra,c,pct:tot?Math.round(done/tot*100):0}}
 function renderPlan(){
-  const w=VIEW,i=winfo(Math.max(0,w)),t=today(),s=weekStats(w),mon=D0+w*7,first=Math.max(mon,PREP),prep=w<0;
-  let h=prep?`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week" disabled style="opacity:.3">‹</button><div class="t"><b>Prep week</b><span>${nice(first,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · build your own sessions</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`:`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week">‹</button><div class="t"><b>Week ${i.wk} · Block ${i.block}${i.deload?'<span class="pill">easy</span>':""}</b><span>${nice(mon,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · Cycle ${i.cycle}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`;
+  const w=VIEW,i=winfo(Math.max(0,w)),t=today(),s=weekStats(w),mon=D0+w*7,first=Math.max(mon,PREP),prep=w<0||FREE,atMin=w<=minW();
+  let h=prep?`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week"${atMin?' disabled style="opacity:.3"':""}>‹</button><div class="t"><b>${FREE?"Week of "+nice(mon,{day:"numeric",month:"short"}):"Prep week"}</b><span>${nice(first,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · ${FREE?"free plan":"build your own sessions"}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`:`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week">‹</button><div class="t"><b>Week ${i.wk} · Block ${i.block}${i.deload?'<span class="pill">easy</span>':""}</b><span>${nice(mon,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · Cycle ${i.cycle}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`;
   if(w!==cwk())h+=`<button class="today" data-wk="0">Back to this week</button>`;
   if(needBk())h+=`<div class="bkn"><span>${lastBk()?"Your last backup is over 2 weeks old.":"You have no backup yet."}</span><button data-tab="stats">Back up</button></div>`;
-  if(prep)h+=`<div class="start-note">Prep week: no fixed sessions yet. Use <b>+</b> on each day to add what you do, to get used to the app. The real plan starts on <b>${nice(D0,{weekday:"long",day:"numeric",month:"long"})}</b>.</div>`;
+  if(FREE&&!s.extra)h+=`<div class="start-note">Free plan: add what you train with <b>+</b> on each day. All Lineup workouts, cardio, surf, stretching and free training are there.</div>`;
+  if(prep&&!FREE)h+=`<div class="start-note">Prep week: no fixed sessions yet. Use <b>+</b> on each day to add what you do, to get used to the app. The real plan starts on <b>${nice(D0,{weekday:"long",day:"numeric",month:"long"})}</b>.</div>`;
   h+=`<div class="prog"><div class="row"><span>This week</span><b>${prep?s.extra+" done":s.done+"/"+s.tot}</b></div><div class="bar"><i style="width:${s.pct}%"></i></div><div class="cats">${Object.keys(CAT).filter(k=>s.c[k]).map(k=>`<span style="--c:${CAT[k][1]}">${CAT[k][0]} ${s.c[k][1]?s.c[k][0]+"/"+s.c[k][1]:s.c[k][0]}</span>`).join("")}${s.extra&&!prep?`<span style="--c:var(--ink)">+${s.extra} extra</span>`:""}</div></div>`;
   for(let d=0;d<7;d++){const n=mon+d;if(n<first)continue;const sl=slotsOf(n);
     h+=`<section class="day${n===t?" now":""}"><div class="dh"><h3>${nice(n,{weekday:"long"})}<small>${nice(n,{day:"numeric",month:"short"})}</small>${n===t?'<span class="nowb">Today</span>':""}</h3><button class="plus" data-add="${n}" aria-label="Add a session">+</button></div>`;
@@ -418,7 +433,7 @@ function renderWos(){
     <div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}${w.big?" · big wave day":""}</div>
     <div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
     <p><button class="bigbtn" data-solo="${w.id}">Start</button></p>
-    <h2 class="sech" style="font-size:28px">Your times</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
+    ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
     return}
   $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5. Jeffreys Bay is estimated.</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
   <h2 class="sech">The moves</h2><div class="mv">${Object.values(M).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
@@ -450,16 +465,20 @@ async function restoreBackup(file){const m=$("bkmsg");
     RUNS.sort((a,b)=>a.ts-b.ts);saveLocal();render();const mm=$("bkmsg");if(mm)mm.textContent="Restored: "+ne+" sessions, "+nr+" workout times.";
   }catch(e){if(m)m.textContent="That file is not a Lineup backup."}}
 function renderStats(){
-  const cw=Math.max(0,widxOf(today())),ws=weekStats(cwk()),tt=totals(),from=Math.max(0,cw-11),prepNow=widxOf(today())<0;
+  const cw=FREE?cwk():Math.max(0,widxOf(today())),ws=weekStats(cwk()),tt=totals(),from=FREE?Math.max(minW(),cw-11):Math.max(0,cw-11),prepNow=widxOf(today())<0||FREE;
   const weeks=[];for(let w=from;w<=Math.max(cw,from+11);w++)weeks.push(w);
   $("stats").innerHTML=`<h2 class="sech" style="margin-top:6px">Stats</h2>
-  <div class="kpis"><div class="kpi"><b>${prepNow?ws.extra:ws.pct+"%"}</b><span>${prepNow?"sessions this week":"this week done"}</span></div><div class="kpi"><b>${streak()}</b><span>week streak (75%+)</span></div><div class="kpi"><b>${tt.surf}</b><span>surf sessions</span></div><div class="kpi"><b>${tt.str}</b><span>strength sessions</span></div></div>
+  <div class="kpis"><div class="kpi"><b>${prepNow?ws.extra:ws.pct+"%"}</b><span>${prepNow?"sessions this week":"this week done"}</span></div><div class="kpi"><b>${FREE?Object.values(E).filter(e=>e.done).length:streak()}</b><span>${FREE?"sessions in total":"week streak (75%+)"}</span></div><div class="kpi"><b>${tt.surf}</b><span>surf sessions</span></div><div class="kpi"><b>${tt.str}</b><span>strength sessions</span></div></div>
   <div class="box"><h3>This week</h3>${Object.keys(CAT).filter(k=>ws.c[k]).map(k=>{const[a,b]=ws.c[k];return `<div class="crow" style="--c:${CAT[k][1]}"><span>${CAT[k][0]}</span><div class="bar"><i style="width:${b?Math.min(100,a/b*100):100}%"></i></div><span class="n">${b?a+"/"+b:a}</span></div>`}).join("")||`<div class="msg">Nothing ticked off yet this week.</div>`}</div>
-  <div class="box"><h3>Weeks</h3><div class="wk">${weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">Share of planned sessions done per week. Grey = easy week.</div></div>
+  <div class="box"><h3>Weeks</h3><div class="wk">${FREE?(()=>{const ws2=weeks.map(w=>weekStats(w).extra),mx=Math.max(3,...ws2);return weeks.map((w,j)=>`<div class="${w===cw?"cw":""}" title="${ws2[j]} sessions"><i style="height:${w>cw?0:Math.max(2,ws2[j]/mx*100)}%"></i><span>${nice(D0+w*7,{day:"numeric"})}</span></div>`).join("")})():weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">${FREE?"Sessions per week (label = Monday).":"Share of planned sessions done per week. Grey = easy week."}</div></div>
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
   <button class="exp" id="exp">Export stats as PDF</button><div class="msg" id="expmsg"></div>
-  ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Your training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p><div class="acts"><button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
+  ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p>
+  ${CUR?`<table class="tt"><tr><td>Athlete</td><td class="n"><span class="dot" style="background:${esc(PROF.color)}"></span>${esc(PROF.name)}</td></tr><tr><td>Plan</td><td class="n">${FREE?"Free":"Surf plan"} · from ${esc(nice(D0,{day:"numeric",month:"short",year:"numeric"}))}</td></tr></table>`:""}
+  <div class="acts">${CUR&&(CUR===ME||ISCOACH)?`<button class="sec" id="pedit">Edit profile</button>`:""}<button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
+  ${ISCOACH?`<div class="box"><h3>Coach</h3><p class="msg" style="margin-top:0">New athletes register with this invite code. Change it any time; existing athletes keep access.</p><div class="two"><input id="invc" placeholder="Invite code" autocomplete="off" style="font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"><button class="sec" id="invs" style="background:var(--card);border:1.5px solid var(--line);font-weight:600">Save code</button></div><div class="msg" id="invmsg"></div>
+  <label style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px">Athletes</label><table class="tt">${Object.entries(ATHS).map(([u,a])=>`<tr><td><span class="dot" style="background:${esc(a.color||"#999")}"></span>${esc(a.name||"Athlete")}${u===ME?" (you)":""}</td><td>${a.plan==="free"?"Free":"Surf"}</td><td class="n"><button class="sec" data-sw="${esc(u)}" style="min-height:36px;padding:0 10px;background:var(--card);border:1.5px solid var(--line);font-weight:600">${u===CUR?"Viewing":"View"}</button></td></tr>`).join("")}</table></div>`:""}
   <div class="box"><h3>Backup</h3><p class="msg" style="margin-top:0">Your training data lives on this phone. Save a backup file now and then (e.g. to iCloud Drive or send it to Dad), so nothing gets lost with a new phone.</p><div class="acts" style="margin-top:8px"><button class="pri" id="bk">Save backup</button><label class="sec rst" for="rsf">Restore backup</label><input type="file" id="rsf" accept=".json,application/json" class="hide"></div><div class="msg" id="bkmsg">${lastBk()?"Last backup: "+esc(new Date(lastBk()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"No backup saved yet."}</div></div>`;
 }
 async function exportPdf(){
@@ -470,18 +489,19 @@ async function exportPdf(){
     const line=(t,x,sz,b)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz||10);doc.text(String(t),x||16,y)};
     const nl=(d)=>{y+=d||6;if(y>280){doc.addPage();y=18}};
     const cw=Math.max(0,widxOf(today())),i=winfo(cw),tt=totals();
-    doc.setFillColor(20,21,24);doc.rect(0,0,210,30,"F");doc.setFillColor(255,24,142);doc.rect(0,30,210,1.2,"F");doc.setTextColor(255,255,255);line("Lineup · Training stats",16,20,1);y=25;line("Lara · exported "+nice(today(),{day:"numeric",month:"long",year:"numeric"})+" · "+(widxOf(today())<0?"Prep week, plan starts "+nice(D0,{day:"numeric",month:"long"}):"Cycle "+i.cycle+", week "+i.wk+"/12, block "+i.block),16,10);doc.setTextColor(20,21,24);y=42;
+    doc.setFillColor(20,21,24);doc.rect(0,0,210,30,"F");doc.setFillColor(255,24,142);doc.rect(0,30,210,1.2,"F");doc.setTextColor(255,255,255);line("Lineup · Training stats",16,20,1);y=25;line(PROF.name+" · exported "+nice(today(),{day:"numeric",month:"long",year:"numeric"})+" · "+(FREE?"Free plan":widxOf(today())<0?"Prep week, plan starts "+nice(D0,{day:"numeric",month:"long"}):"Cycle "+i.cycle+", week "+i.wk+"/12, block "+i.block),16,10);doc.setTextColor(20,21,24);y=42;
     line("Totals",16,13,1);nl(7);
-    [["Surf sessions",tt.surf],["Heat simulations",tt.heat],["Strength sessions",tt.str],["Cardio sessions",tt.cardio+"  ("+Math.round(tt.min)+" min, "+Math.round(tt.km*10)/10+" km)"],["Stretching sessions",tt.stretch],["Free training",tt.free],["Week streak (75%+)",streak()]].forEach(([a,b])=>{line(a,16);line(b,90);nl()});
+    [["Surf sessions",tt.surf],["Heat simulations",tt.heat],["Strength sessions",tt.str],["Cardio sessions",tt.cardio+"  ("+Math.round(tt.min)+" min, "+Math.round(tt.km*10)/10+" km)"],["Stretching sessions",tt.stretch],["Free training",tt.free],FREE?["Sessions in total",Object.values(E).filter(e=>e.done).length]:["Week streak (75%+)",streak()]].forEach(([a,b])=>{line(a,16);line(b,90);nl()});
     nl(4);line("Weeks",16,13,1);nl(7);line("Week",16,9,1);line("Dates",36,9,1);line("Done",92,9,1);line("Surf",116,9,1);line("Strength",136,9,1);line("Cardio",160,9,1);line("Stretch",180,9,1);nl();
-    {const s=weekStats(-1);if(s.extra){line("Prep week",16,9);line(nice(PREP,{day:"numeric",month:"short"})+" – "+nice(D0-1,{day:"numeric",month:"short"}),36,9);line(s.extra+" sessions",92,9);nl(5)}}
-    for(let w=0;w<=(widxOf(today())<0?-1:cw);w++){const s=weekStats(w),f=winfo(w),mon=D0+w*7,c=k=>s.c[k]?s.c[k][0]+"/"+s.c[k][1]:"–";
+    if(FREE){for(let w=Math.max(minW(),cwk()-11);w<=cwk();w++){const s=weekStats(w),mon=D0+w*7;line("Week",16,9);line(nice(mon,{day:"numeric",month:"short"})+" – "+nice(mon+6,{day:"numeric",month:"short"}),36,9);line(s.extra+" sessions",92,9);nl(5)}}
+    else{const s=weekStats(-1);if(s.extra){line("Prep week",16,9);line(nice(PREP,{day:"numeric",month:"short"})+" – "+nice(D0-1,{day:"numeric",month:"short"}),36,9);line(s.extra+" sessions",92,9);nl(5)}}
+    if(!FREE)for(let w=0;w<=(widxOf(today())<0?-1:cw);w++){const s=weekStats(w),f=winfo(w),mon=D0+w*7,c=k=>s.c[k]?s.c[k][0]+"/"+s.c[k][1]:"–";
       line("C"+f.cycle+" W"+f.wk+(f.deload?" easy":""),16,9);line(nice(mon,{day:"numeric",month:"short"})+" – "+nice(mon+6,{day:"numeric",month:"short"}),36,9);line(s.pct+"%"+(s.extra?" +"+s.extra:""),92,9);line(c("surf"),116,9);line(c("str"),136,9);line(c("cardio"),160,9);line(c("stretch"),180,9);nl(5)}
     nl(4);line("Workout times",16,13,1);nl(7);line("Workout",16,9,1);line("Done",80,9,1);line("Last",100,9,1);line("Best",125,9,1);line("All times",150,9,1);nl();
     ALL.forEach(w=>{const rr=RUNS.filter(x=>x.g===w.id);line(w.n,16,9);line(rr.length,80,9);line(rr.length?fmt(rr[rr.length-1].ms):"–",100,9);line(fmt(best(w.id)),125,9);line(rr.slice(-5).map(x=>fmt(x.ms)).join(", ")||"–",150,9);nl(5)});
     const notes=Object.values(E).filter(e=>e.done&&e.note).sort((a,b)=>a.date<b.date?1:-1).slice(0,25);
     if(notes.length){nl(4);line("Recent notes",16,13,1);nl(7);notes.forEach(e=>{line(nice(dOf(e.date))+" · "+CAT[e.k][0],16,9,1);nl(4.5);doc.splitTextToSize(e.note,176).forEach(t=>{line(t,16,9);nl(4.5)});nl(2)})}
-    const name="Lineup-stats-"+ymd(today())+".pdf";
+    const name="Lineup-stats-"+PROF.name.replace(/[^A-Za-z0-9]+/g,"")+"-"+ymd(today())+".pdf";
     const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
     if(dl){await dl.save({filename:name,data:doc.output("blob")});m.textContent="PDF saved."}
     else{doc.save(name);m.textContent="PDF downloaded."}
@@ -518,12 +538,12 @@ function endRun(){clearInterval(tick);R=null;$("run").classList.add("hide");docu
 
 /* ---------- events ---------- */
 let TAB="plan";
-function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats")renderStats()}
-function setTab(t){TAB=t;for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);for(const k of["plan","wos","stats"])$(k).classList.toggle("hide",k!==t);render();scrollTo(0,0)}
+function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats"){renderStats();if(ISCOACH&&FB)loadInvite().then(c=>{const el=$("invc");if(el&&!el.value)el.value=c})}}
+function setTab(t){TAB=t;if(t==="wos"&&FB&&AUTHU)loadBoard().then(()=>{if(TAB==="wos")renderWos()});for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);for(const k of["plan","wos","stats"])$(k).classList.toggle("hide",k!==t);render();scrollTo(0,0)}
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b){if(ev.target===$("ov"))closeSheet();return}const d=b.dataset;
   if(d.tab)setTab(d.tab);
-  else if(d.wk!==undefined){VIEW=d.wk==="0"?cwk():Math.max(-1,VIEW+Number(d.wk));renderPlan()}
+  else if(d.wk!==undefined){VIEW=d.wk==="0"?cwk():Math.max(minW(),VIEW+Number(d.wk));renderPlan()}
   else if(d.ck){const sl=findSlot(d.ck),e=Object.assign({key:d.ck,date:d.ck.split("|")[0],k:sl.k},E[d.ck]||{});if(sl.extra){e.extra=true;e.wo=sl.wo}if(sl.wo)e.wo=sl.wo;e.done=!e.done;putE(e);renderPlan()}
   else if(d.op)sheetFor(d.op);
   else if(d.run){closeSheet();startRun(["warmup",findSlot(d.run).wo],d.run)}
@@ -544,15 +564,23 @@ document.addEventListener("click",ev=>{
   else if(b.id==="exp")exportPdf();
   else if(b.id==="bk")saveBackup();
   else if(b.id==="lreset")doReset();
+  else if(b.id==="lreg")setReg(!REG);
+  else if(b.id==="pedit")openProfile(false,CUR);
+  else if(b.id==="pcancel")$("prof").classList.add("hide");
+  else if(b.id==="pout"){$("prof").classList.add("hide");FB&&FB.auth.signOut()}
+  else if(d.pl){PSEL.plan=d.pl;for(const x of document.querySelectorAll("[data-pl]"))x.setAttribute("aria-pressed",x.dataset.pl===PSEL.plan)}
+  else if(d.col){PSEL.color=d.col;for(const x of document.querySelectorAll("[data-col]"))x.setAttribute("aria-pressed",x.dataset.col===PSEL.color)}
+  else if(d.sw){switchTo(d.sw);setTab("plan")}
+  else if(b.id==="invs")saveInvite();
   else if(b.id==="lskip"){try{localStorage.setItem("lineup-nologin","1")}catch(e){}hideLogin()}
   else if(b.id==="lin"){try{localStorage.removeItem("lineup-nologin")}catch(e){}showLogin()}
-  else if(b.id==="lout"){if(FB){FB.auth.signOut();E={};RUNS=[];saveLocal();render()}}
+  else if(b.id==="lout"){if(FB){FB.auth.signOut()}}
   else if(b.id==="nxw"){R.qi++;beginWo()}
   else if(b.id==="endrun")endRun();
 });
 $("go").onclick=next;
-document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e)});
-document.addEventListener("change",e=>{if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
+document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e);if(e.target.id==="pform")saveProfile(e)});
+document.addEventListener("change",e=>{if(e.target.id==="ath"){switchTo(e.target.value);return}if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 $("pause").onclick=()=>{if(!R)return;if(R.paused){R.t0=performance.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
@@ -579,21 +607,38 @@ function syncMsg(s){if(s)SYNC.state=s;else if(SYNC.state!=="error")SYNC.state="o
 const FB_CONFIG={apiKey:"AIzaSyDETur0Y_HDd8FVhk9eNweByLHeQYMUhaw",authDomain:"lineup-a9724.firebaseapp.com",projectId:"lineup-a9724",storageBucket:"lineup-a9724.firebasestorage.app",messagingSenderId:"47959295780",appId:"1:47959295780:web:4846547a3f0d3c2e18d5b1"};
 const FB_V="10.14.1";
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const COACH_EMAIL="moritz.popp@gmail.com",LEGACY_EMAIL="lara.popp@outlook.de";
+const COLORS=["#ff188e","#1f78b4","#169c7a","#7a5fd0","#d48a00","#e63b2e"];
+let PENDING_INVITE="",AUTHU=null,BOARD=null,BOARDT=0;
 async function startFirebase(){
   SYNC.mode="firebase";
   try{for(const m of["app","auth","firestore"])await loadJs(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`)}catch(e){SYNC.state="offline";loginGate();return}
-  const app=firebase.initializeApp(FB_CONFIG);const fs=firebase.firestore();
+  firebase.initializeApp(FB_CONFIG);const fs=firebase.firestore();
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   FB={auth:firebase.auth(),fs};
-  FB.auth.onAuthStateChanged(u=>{SYNC.user=u?u.email:null;
-    if(u){hideLogin();SYNC.state="";attach({collection:n=>fs.collection("athletes/lara/"+n)})}else{detach();loginGate()}
-    if(!R)render()});
+  FB.auth.onAuthStateChanged(async u=>{AUTHU=u;SYNC.user=u?u.email:null;
+    if(!u){detach();CUR="";ME="";ISCOACH=false;ATHS={};BOARD=null;PROF={name:"Lara",plan:"surf",start:"2026-12-14",since:"2026-12-08",color:"#ff188e"};applyProf();loadLocal();VIEW=cwk();$("prof").classList.add("hide");loginGate();if(!R)render();return}
+    hideLogin();if(REG)setReg(false);ME=u.uid;ISCOACH=(u.email||"").toLowerCase()===COACH_EMAIL;
+    let snap=null;try{snap=await fs.collection("athletes").doc(u.uid).get()}catch(e){}
+    if(snap&&snap.exists){await afterProfile(snap.data())}
+    else openProfile(true);
+  });
+}
+async function afterProfile(p){
+  ATHS[ME]=p;
+  if(ISCOACH){try{const all=await FB.fs.collection("athletes").get();all.docs.forEach(d=>{if(d.id!=="lara")ATHS[d.id]=d.data()})}catch(e){}}
+  else{try{const all=await FB.fs.collection("athletes").get();all.docs.forEach(d=>{if(d.id!=="lara")ATHS[d.id]=d.data()})}catch(e){}}
+  switchTo(ME);setTab("plan");
+}
+function switchTo(uid){
+  const p=ATHS[uid];if(!p)return;CUR=uid;WSEL=null;PROF=Object.assign({name:"Athlete",plan:"free",start:ymd(today()),since:ymd(today()),color:COLORS[0]},p);applyProf();loadLocal();VIEW=cwk();
+  attach({collection:n=>FB.fs.collection("athletes/"+uid+"/"+n)});BOARD=null;if(!R)render();
 }
 function skipLogin(){try{return localStorage.getItem("lineup-nologin")==="1"}catch(e){return false}}
 function loginGate(){if(SYNC.user||skipLogin())return;showLogin()}
 function showLogin(){$("login").classList.remove("hide")}
 function hideLogin(){$("login").classList.add("hide")}
-async function doLogin(ev){ev.preventDefault();const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw").value;
+async function doLogin(ev){ev.preventDefault();if(REG){doRegister();return}const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw").value;
   if(!FB){m.textContent="No connection to the server. Check your internet and reload.";return}
   m.textContent="Signing in…";
   try{await FB.auth.signInWithEmailAndPassword(em,pw);try{localStorage.removeItem("lineup-nologin")}catch(e){}m.textContent=""}
@@ -601,6 +646,57 @@ async function doLogin(ev){ev.preventDefault();const m=$("lmsg"),em=$("lem").val
 async function doReset(){const m=$("lmsg"),em=$("lem").value.trim();if(!em){m.textContent="Type your email first, then tap Forgot password.";return}
   if(!FB){m.textContent="No connection to the server.";return}
   try{await FB.auth.sendPasswordResetEmail(em);m.textContent="We sent you an email to reset your password."}catch(e){m.textContent="Could not send the email. Check the address."}}
+let REG=false;
+function setReg(on){REG=on;$("linvw").classList.toggle("hide",!on);$("lgob").textContent=on?"Create account":"Sign in";$("lreg").textContent=on?"I already have an account":"New here? Create an account with an invite code";$("lpw").autocomplete=on?"new-password":"current-password";$("lmsg").textContent=""}
+/* ---------- profile sheet ---------- */
+let PSEL={};
+function openProfile(isNew,uid){
+  const editing=uid||ME,base=isNew?{name:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"Lara":"",plan:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"surf":"free",start:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"2026-12-14":ymd(today()),color:COLORS[[...String(AUTHU&&AUTHU.uid||"x")].reduce((s,c)=>s+c.charCodeAt(0),0)%COLORS.length]}:Object.assign({},ATHS[editing]);
+  PSEL={isNew,uid:editing,color:base.color||COLORS[0],plan:base.plan||"free"};
+  const needInvite=isNew&&!ISCOACH&&(AUTHU&&(AUTHU.email||"").toLowerCase()!==LEGACY_EMAIL)&&!PENDING_INVITE;
+  $("prof").innerHTML=`<div class="lbox pbox"><h1 style="font-size:40px">${isNew?"Your profile":"Edit profile"}</h1><p>${isNew?"Tell Lineup who's training.":""}</p>
+  <form id="pform"><label for="pnm">Name</label><input id="pnm" maxlength="30" required value="${esc(base.name||"")}" placeholder="e.g. Lara">
+  <label>Plan</label><div class="seg2">${[["surf","Surf plan","12-week surf program: surf, Lineup workouts, cardio, stretching"],["free","Free","Build your own week with +"]].map(([k,t,d])=>`<button type="button" data-pl="${k}" aria-pressed="${k===PSEL.plan}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+  <label for="pst">Start date</label><input id="pst" type="date" required value="${esc(base.start||ymd(today()))}">
+  <label>Colour</label><div class="cols">${COLORS.map(c=>`<button type="button" data-col="${c}" aria-pressed="${c===PSEL.color}" style="background:${c}" aria-label="Colour"></button>`).join("")}</div>
+  ${needInvite?`<label for="pinv">Invite code</label><input id="pinv" required autocomplete="off" placeholder="Code from your coach">`:""}
+  <button class="lgo" type="submit">${isNew?"Start training":"Save"}</button></form>
+  ${isNew?`<button class="lnk" id="pout">Sign out</button>`:`<button class="lnk" id="pcancel">Cancel</button>`}<p class="lmsg" id="pmsg"></p></div>`;
+  $("prof").classList.remove("hide");
+}
+async function saveProfile(ev){ev.preventDefault();const m=$("pmsg");
+  const p={name:$("pnm").value.trim().slice(0,30),plan:PSEL.plan,start:$("pst").value,color:PSEL.color};
+  if(!p.name||!p.start){m.textContent="Please fill in name and start date.";return}
+  m.textContent="Saving…";
+  const ref=FB.fs.collection("athletes").doc(PSEL.uid);
+  try{
+    if(PSEL.isNew){p.since=ymd(Math.min(today(),dOf(p.start)));p.invite=(($("pinv")&&$("pinv").value)||PENDING_INVITE||"").trim();p.created=Date.now();
+      await ref.set(p);PENDING_INVITE="";
+      if((AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)await migrateLegacy(PSEL.uid);
+      $("prof").classList.add("hide");await afterProfile(p);
+    }else{const old=ATHS[PSEL.uid]||{};const np=Object.assign({},old,p);await ref.set(np);ATHS[PSEL.uid]=np;$("prof").classList.add("hide");if(PSEL.uid===CUR)switchTo(CUR);else render()}
+  }catch(e){m.textContent=(e&&e.code==="permission-denied")?"That invite code is not valid. Ask your coach for the current code.":"Could not save. Check your internet and try again."}}
+async function migrateLegacy(uid){try{
+  for(const n of["entries","runs"]){const s=await FB.fs.collection("athletes/lara/"+n).get();for(const d of s.docs)await FB.fs.collection("athletes/"+uid+"/"+n).doc(d.id).set(d.data())}
+  for(const k of["lineup-entries-v1","lineup-runs-v1"]){const v=localStorage.getItem(k);if(v&&!localStorage.getItem(k+"-"+uid))localStorage.setItem(k+"-"+uid,v)}
+}catch(e){}}
+/* ---------- leaderboard ---------- */
+async function loadBoard(){if(!FB||!AUTHU||Date.now()-BOARDT<60000&&BOARD)return BOARD;BOARDT=Date.now();
+  const b={};try{for(const [uid,a] of Object.entries(ATHS)){const s=await FB.fs.collection("athletes/"+uid+"/runs").get();for(const d of s.docs){const x=d.data();if(!x||typeof x.ms!=="number")continue;const k=x.g;b[k]=b[k]||{};if(!b[k][uid]||x.ms<b[k][uid])b[k][uid]=x.ms}}}catch(e){}
+  BOARD=b;return b}
+function boardHtml(g){if(!BOARD||!BOARD[g])return"";const rows=Object.entries(BOARD[g]).sort((a,b)=>a[1]-b[1]);if(!rows.length)return"";
+  return `<h2 class="sech" style="font-size:28px">Leaderboard</h2><table class="tt">${rows.map(([u,ms],i)=>`<tr><td><span class="dot" style="background:${esc((ATHS[u]&&ATHS[u].color)||"#999")}"></span>${i+1}. ${esc((ATHS[u]&&ATHS[u].name)||"Athlete")}</td><td class="n">${fmt(ms)}</td></tr>`).join("")}</table>`}
+/* ---------- coach ---------- */
+async function loadInvite(){try{const s=await FB.fs.collection("config").doc("invite").get();return s.exists?(s.data().code||""):""}catch(e){return""}}
+async function saveInvite(){const v=$("invc").value.trim(),m=$("invmsg");if(v.length<4){m.textContent="Use at least 4 characters.";return}
+  try{await FB.fs.collection("config").doc("invite").set({code:v});m.textContent="Invite code saved."}catch(e){m.textContent="Could not save the code."}}
+async function doRegister(){const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw").value,code=$("linv").value.trim();
+  if(!FB){m.textContent="No connection to the server.";return}
+  if(!code){m.textContent="Please enter the invite code.";return}
+  if(pw.length<6){m.textContent="The password needs at least 6 characters.";return}
+  m.textContent="Creating account…";PENDING_INVITE=code;
+  try{await FB.auth.createUserWithEmailAndPassword(em,pw);m.textContent=""}
+  catch(e){PENDING_INVITE="";m.textContent=(e&&e.code==="auth/email-already-in-use")?"This email already has an account. Sign in instead.":(e&&e.code==="auth/invalid-email")?"That email address is not valid.":"Could not create the account. Try again."}}
 (async()=>{try{
   if(/github\.io$/.test(location.hostname)||new URLSearchParams(location.search).has("fb")){await startFirebase();return}
   if(!window.claude||!window.claude.use)return;const d=await window.claude.use("db");if(!d)return;SYNC.mode="claude";attach(d);

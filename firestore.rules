@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isCoach() { return signedIn() && request.auth.token.email == 'moritz.popp@gmail.com'; }
+    function isLegacyLara() { return signedIn() && request.auth.token.email == 'lara.popp@outlook.de'; }
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/athletes/$(request.auth.uid)); }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function inviteOk() {
+      return exists(/databases/$(database)/documents/config/invite)
+        && request.resource.data.invite == get(/databases/$(database)/documents/config/invite).data.code;
+    }
+
+    // Invite code: only the coach can read or change it.
+    match /config/invite {
+      allow read, write: if isCoach();
+    }
+
+    // Old data from v2.0, kept so Lara's entries can be moved into her profile.
+    match /athletes/lara/{document=**} {
+      allow read, write: if isCoach() || isLegacyLara();
+    }
+
+    // One profile per athlete (name, plan, start date, colour).
+    match /athletes/{uid} {
+      allow read: if isMember() || isCoach();
+      allow create: if isSelf(uid) && (isCoach() || isLegacyLara() || inviteOk());
+      allow update: if (isSelf(uid) && request.resource.data.invite == resource.data.invite) || isCoach();
+      allow delete: if isCoach();
+
+      // Ticks, notes, cardio: only the athlete and the coach.
+      match /entries/{id} {
+        allow read, write: if isSelf(uid) || isCoach();
+      }
+      // Workout times: everyone in the team can read them (leaderboard), only the athlete and the coach can write.
+      match /runs/{id} {
+        allow read: if isMember() || isCoach();
+        allow write: if isSelf(uid) || isCoach();
+      }
+    }
+  }
+}
