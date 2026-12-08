@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </style>
 <header class="hd"><div class="in"><div class="brand"><img src="icons/logo-96.png" width="40" height="40" alt=""><h1>Lineup</h1></div><div class="cy" id="cy"></div></div></header>
 <style>
-.login{position:fixed;inset:0;z-index:40;background:#141518;color:#f1f0ec;display:flex;align-items:center;justify-content:center;padding:24px}
+.login{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#141518;color:#f1f0ec;display:flex;align-items:center;justify-content:center;padding:24px}
 .lbox{width:100%;max-width:360px;text-align:center}
 .lbox img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 10px}
 .lbox h1{font-size:52px;font-weight:900}
@@ -172,7 +172,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 <main id="stats" class="wrap hide"></main>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .sh{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px max(4vw,16px) calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}}
 .sh .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
@@ -196,11 +196,11 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.1 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.2 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
-#run{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
+#run{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;overflow:auto}
 .rbar{background:var(--ink);color:var(--bg);padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px) 10px}
 .rbar .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .clock{font-family:"Big Shoulders Display",Archivo,sans-serif;font-weight:900;font-size:clamp(64px,16vw,100px);line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -231,6 +231,11 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
   <div class="ctl" id="ctl"><button class="sm" id="quit">Quit</button><button class="sm" id="pause">Pause</button><button class="go" id="go">NEXT</button></div></div>
 </section>
 
+<script>
+/* compatibility for older iPhones + visible error report */
+if(!Array.prototype.flat){Object.defineProperty(Array.prototype,"flat",{configurable:true,writable:true,value:function(d){d=d===undefined?1:d;return d<1?this.slice():this.reduce(function(a,x){return a.concat(Array.isArray(x)?x.flat(d-1):x)},[])}})}
+window.addEventListener("error",function(e){try{var b=document.getElementById("errbox");if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:8px;right:8px;top:90px;z-index:99;background:#fff3f8;color:#141518;border:2px solid #ff188e;border-radius:12px;padding:10px 12px;font:13px/1.4 sans-serif";document.body.appendChild(b)}b.textContent="Lineup error (please send a photo of this): "+(e.message||e)+" @ line "+(e.lineno||"?")+" · "+navigator.userAgent}catch(x){}});
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
