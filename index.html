@@ -21,7 +21,9 @@
    PICTURE: the current week as stacked day cards with coloured sessions to tick; in a run, a huge clock and the move drawn.
    COLOUR/TYPE: chalk white / graphite, pink for strength, ocean blue surf, teal cardio, violet stretch; Big Shoulders Display + Archivo.
    LAYOUT: sticky header with cycle/week, tab bar at the bottom (Plan, Workouts, Stats), sheets slide up for details. */
-:root{color-scheme:light dark;--bg:light-dark(#f1f0ec,#111214);--card:light-dark(#ffffff,#1b1c20);--ink:light-dark(#141518,#f1f0ec);--mut:light-dark(#6b6c70,#9c9da3);--line:light-dark(#dddcd6,#2b2c31);--acc:#ff188e;--soft:light-dark(#ffe4f2,#3a1429);--surf:#1f78b4;--str:#ff188e;--cardio:#169c7a;--stretch:#7a5fd0;--heat:#d48a00;--free:#5f6b73}
+:root{color-scheme:light dark;--bg:#f1f0ec;--card:#ffffff;--ink:#141518;--mut:#6b6c70;--line:#dddcd6;--acc:#ff188e;--soft:#ffe4f2;--surf:#1f78b4;--str:#ff188e;--cardio:#169c7a;--stretch:#7a5fd0;--heat:#d48a00;--free:#5f6b73}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111214;--card:#1b1c20;--ink:#f1f0ec;--mut:#9c9da3;--line:#2b2c31;--soft:#3a1429}}
+:root[data-theme=dark]{--bg:#111214;--card:#1b1c20;--ink:#f1f0ec;--mut:#9c9da3;--line:#2b2c31;--soft:#3a1429}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -194,7 +196,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.0 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.1 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
