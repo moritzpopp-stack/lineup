@@ -111,6 +111,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .vch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vbtn{display:flex;flex-direction:column;align-items:stretch;border-radius:12px;border:2px solid var(--line);color:var(--ink);background:var(--card);font-size:14px;text-decoration:none;text-align:left;padding:0;overflow:hidden;min-height:44px}.vbtn b{padding:6px 10px}.vbtn.on{border-color:var(--stretch);box-shadow:0 0 0 2px var(--stretch)}.vbtn.on b{color:var(--stretch)}
 .th{position:relative;display:block;aspect-ratio:16/9;padding-top:56.25%;height:0;background:#2b2140;color:#fff}.th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}.th i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-style:normal;font-size:15px}.th.rt{background:#efeaff;color:#141518}.th.rt svg{position:absolute;top:6%;left:10%;width:80%;height:88%}
 .vlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--stretch);color:#fff;font-weight:700;text-decoration:none;padding:0 14px}
+.updb{min-height:32px;font-size:12px;font-weight:700;color:var(--acc);text-decoration:underline;padding:0 4px}
+.updn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;margin-bottom:12px}.updn button{background:var(--acc);color:#fff;font-weight:700;padding:0 14px;font-size:14px}
 .ver{max-width:900px;margin:0 auto;padding:4px max(4vw,14px) 16px;text-align:right;font-size:12px;color:var(--mut)}
 .tag{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
 </style>
@@ -198,7 +200,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.6 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.7 · 8 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -337,7 +339,7 @@ function slotsOf(n){
 }
 
 /* ---------- data ---------- */
-let E={},RUNS=[];
+let E={},RUNS=[],NEWV="";
 let SYNC={mode:"local",user:null,state:""},FB=null;
 let CUR="",ME="",ISCOACH=false,ATHS={};
 const lk=n=>n+(CUR?"-"+CUR:"");
@@ -379,6 +381,7 @@ function renderPlan(){
   const w=VIEW,i=winfo(Math.max(0,w)),t=today(),s=weekStats(w),mon=D0+w*7,first=Math.max(mon,PREP),prep=w<0||FREE,atMin=w<=minW();
   let h=prep?`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week"${atMin?' disabled style="opacity:.3"':""}>‹</button><div class="t"><b>${FREE?"Week of "+nice(mon,{day:"numeric",month:"short"}):"Prep week"}</b><span>${nice(first,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · ${FREE?"free plan":"build your own sessions"}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`:`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week">‹</button><div class="t"><b>Week ${i.wk} · Block ${i.block}${i.deload?'<span class="pill">easy</span>':""}</b><span>${nice(mon,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · Cycle ${i.cycle}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`;
   if(w!==cwk())h+=`<button class="today" data-wk="0">Back to this week</button>`;
+  if(NEWV)h+=`<div class="updn"><span>New version v${esc(NEWV)} is ready.</span><button id="updnow">Update now</button></div>`;
   if(needBk())h+=`<div class="bkn"><span>${lastBk()?"Your last backup is over 2 weeks old.":"You have no backup yet."}</span><button data-tab="stats">Back up</button></div>`;
   if(FREE&&!s.extra)h+=`<div class="start-note">Free plan: add what you train with <b>+</b> on each day. All Lineup workouts, cardio, surf, stretching and free training are there.</div>`;
   if(prep&&!FREE)h+=`<div class="start-note">Prep week: no fixed sessions yet. Use <b>+</b> on each day to add what you do, to get used to the app. The real plan starts on <b>${nice(D0,{weekday:"long",day:"numeric",month:"long"})}</b>.</div>`;
@@ -577,6 +580,8 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(b.id==="exp")exportPdf();
   else if(b.id==="bk")saveBackup();
   else if(d.strt){STV="routine";$("strt").classList.remove("hide");for(const x of document.querySelectorAll(".vbtn"))x.classList.toggle("on",x===b);$("stvmsg").textContent="You chose the Lineup routine."}
+  else if(b.id==="upd")checkUpdate(true);
+  else if(b.id==="updnow")doUpdate();
   else if(b.id==="lreset")doReset();
   else if(b.id==="lreg")setReg(!REG);
   else if(b.id==="pedit")openProfile(false,CUR);
@@ -601,6 +606,17 @@ $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
 
+/* ---------- app updates (installed web app) ---------- */
+const APPV="3.7",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+async function checkUpdate(manual){const m=$("upd");
+  try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
+    if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
+  catch(e){if(manual&&m)m.textContent="No connection, try later"}}
+async function doUpdate(){try{const m=$("upd");if(m)m.textContent="Updating…";
+  if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+  if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.unregister()))}
+}catch(e){}location.reload()}
+if(CANUPD){$("updw").classList.remove("hide");setTimeout(()=>checkUpdate(false),3000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate(false)})}
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 /* ---------- shared storage: Claude db or Firebase ---------- */
 let UNSUB=[];
