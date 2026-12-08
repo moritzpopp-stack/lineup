@@ -196,7 +196,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.2 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.3 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -237,7 +237,7 @@ if(!Array.prototype.flat){Object.defineProperty(Array.prototype,"flat",{configur
 window.addEventListener("error",function(e){try{var b=document.getElementById("errbox");if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:8px;right:8px;top:90px;z-index:99;background:#fff3f8;color:#141518;border:2px solid #ff188e;border-radius:12px;padding:10px 12px;font:13px/1.4 sans-serif";document.body.appendChild(b)}b.textContent="Lineup error (please send a photo of this): "+(e.message||e)+" @ line "+(e.lineno||"?")+" · "+navigator.userAgent}catch(x){}});
 </script>
 <script>
-{
+(function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -708,7 +708,7 @@ async function doRegister(){const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw
   if(/github\.io$/.test(location.hostname)||new URLSearchParams(location.search).has("fb")){await startFirebase();return}
   if(!window.claude||!window.claude.use)return;const d=await window.claude.use("db");if(!d)return;SYNC.mode="claude";attach(d);
 }catch(e){}})();
-}
+})();
 </script>
 </body>
 </html>
