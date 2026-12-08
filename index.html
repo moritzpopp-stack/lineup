@@ -108,6 +108,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .it.done .bd b{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--mut)}
 .go-s{background:var(--acc);color:#fff;font-weight:700;padding:0 14px;font-size:15px}
 .vid{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--stretch);color:var(--stretch);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.vch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.vbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1.5px solid var(--stretch);color:var(--stretch);background:var(--card);font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:0 6px}.vbtn.on{background:var(--stretch);color:#fff}
 .vlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--stretch);color:#fff;font-weight:700;text-decoration:none;padding:0 14px}
 .ver{max-width:900px;margin:0 auto;padding:4px max(4vw,14px) 16px;text-align:right;font-size:12px;color:var(--mut)}
 .tag{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px}
@@ -196,7 +197,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.4 · 8 Dec 2026</footer>
+<footer class="ver">Lineup v3.5 · 8 Dec 2026</footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -355,6 +356,7 @@ const fmt=ms=>{if(ms==null)return"–";const t=Math.floor(ms/1000),h=Math.floor(
 const subOf=sl=>{const e=E[sl.key]||{};if(sl.k==="str"){const w=W(sl.wo),b=best(sl.wo);return (e.done&&e.ms?"Done in "+fmt(e.ms):reps(w)+" reps · score "+score(w)+(w.big?" · big wave":""))+(b!=null?" · best "+fmt(b):"")}
  if(sl.k==="cardio"&&(e.ctype||e.min||e.km))return[e.ctype,e.min?e.min+" min":"",e.km?e.km+" km":""].filter(Boolean).join(" · ");
  if(sl.k==="free"&&(e.what||e.min))return[e.what,e.min?e.min+" min":""].filter(Boolean).join(" · ")+(e.note?" · "+e.note:"");
+ if(sl.k==="stretch"&&e.stv)return e.stv==="routine"?"Lineup routine":"Video "+e.stv;
  if(e.note)return e.note;return sl.s||({surf:"Tap to add a note",cardio:"Run, bike or swim",stretch:"15–20 min after training",heat:"",free:"Tap to say what you did"})[sl.k]||""};
 
 /* ---------- header ---------- */
@@ -383,7 +385,7 @@ function renderPlan(){
   for(let d=0;d<7;d++){const n=mon+d;if(n<first)continue;const sl=slotsOf(n);
     h+=`<section class="day${n===t?" now":""}"><div class="dh"><h3>${nice(n,{weekday:"long"})}<small>${nice(n,{day:"numeric",month:"short"})}</small>${n===t?'<span class="nowb">Today</span>':""}</h3><button class="plus" data-add="${n}" aria-label="Add a session">+</button></div>`;
     h+=sl.map(x=>{const e=E[x.key]||{},c=CAT[x.k];
-      return `<div class="it${e.done?" done":""}" style="--c:${c[1]}"><button class="ck" data-ck="${esc(x.key)}" aria-label="Done">${CHECK}</button><button class="bd" data-op="${esc(x.key)}"><b>${x.k==="str"?"Warm-up + "+esc(W(x.wo).n):c[0]}${x.extra?'<span class="tag">extra</span>':""}${x.from?'<span class="tag">moved</span>':""}</b><span>${x.from?"from "+esc(nice(dOf(x.from),{weekday:"short"}))+" · ":""}${esc(subOf(x))}</span></button>${x.k==="str"?`<button class="go-s" data-run="${esc(x.key)}">Start</button>`:x.k==="stretch"?`<a class="vid" href="${VIDS[vidOf(x)]}" target="_blank" rel="noopener" aria-label="Stretching video ${vidOf(x)+1}">▶ Video ${vidOf(x)+1}</a>`:"<span></span>"}</div>`}).join("");
+      return `<div class="it${e.done?" done":""}" style="--c:${c[1]}"><button class="ck" data-ck="${esc(x.key)}" aria-label="Done">${CHECK}</button><button class="bd" data-op="${esc(x.key)}"><b>${x.k==="str"?"Warm-up + "+esc(W(x.wo).n):c[0]}${x.extra?'<span class="tag">extra</span>':""}${x.from?'<span class="tag">moved</span>':""}</b><span>${x.from?"from "+esc(nice(dOf(x.from),{weekday:"short"}))+" · ":""}${esc(subOf(x))}</span></button>${x.k==="str"?`<button class="go-s" data-run="${esc(x.key)}">Start</button>`:"<span></span>"}</div>`}).join("");
     if(!sl.length)h+=`<div class="it" style="grid-template-columns:1fr;color:var(--mut);font-size:14px;padding:10px 14px">Nothing yet. Tap + to add a session.</div>`;
     h+=`</section>`}
   $("plan").innerHTML=h;
@@ -393,7 +395,7 @@ const findSlot=k=>{const e=E[k],d=e&&e.extra?e.date:(e&&e.mv?e.mv:k.split("|")[0
 /* ---------- sheets ---------- */
 function openSheet(html){$("sh").innerHTML=html;$("ov").classList.remove("hide");const f=$("sh").querySelector("textarea,input,button.pri");if(f&&f.tagName!=="TEXTAREA")f.focus()}
 function closeSheet(){$("ov").classList.add("hide");$("sh").innerHTML=""}
-const VIDS=["https://www.youtube.com/watch?v=NTqVG9Kt070","https://www.youtube.com/watch?v=I7AG5OcFM0k","https://www.youtube.com/watch?v=-wArTthypOo","https://www.youtube.com/watch?v=XVnWrhToDdI"];
+const VIDS=["https://www.youtube.com/watch?v=NTqVG9Kt070","https://www.youtube.com/watch?v=I7AG5OcFM0k","https://www.youtube.com/watch?v=-wArTthypOo","https://www.youtube.com/watch?v=XVnWrhToDdI","https://www.youtube.com/watch?v=g_tea8ZNk5A"];
 const SPOS={1:0,2:1,4:2,5:3,6:4};
 function vidOf(sl){const n=dOf(sl.date);if(n<D0||sl.extra)return((n%4)+4)%4;const w=widxOf(n),dow=n-D0-w*7;return(w*5+(SPOS[dow]||0))%4}
 const STRETCH=[
@@ -404,7 +406,7 @@ const STRETCH=[
  {n:"Ankle mobilisation",t:"10 each side",d:"Half-kneel facing a wall, front foot about a hand's length away. Keep the heel down and push the front knee forward toward the wall, then back. Move the foot further away when it gets easy.",a:{h:[64,28],n:[64,38],hp:[60,62],k1:[80,64],f1:[80,90],k2:[50,89],f2:[34,90],e1:[78,40],w1:[94,36],e2:[77,41],w2:[93,37],wall:97},b:{h:[68,28],n:[68,38],hp:[64,62],k1:[90,66],f1:[80,90],k2:[52,89],f2:[36,90],e1:[82,42],w1:[95,38],e2:[81,43],w2:[94,39],wall:97},l:["Start","Knee to the wall"]},
  {n:"Slow pop-up",t:"6 ×",d:"Lie on your belly like on the board, hands next to your chest. Push up and bring your feet under you in one smooth move into your surf stance. Go slowly and land balanced, then lie back down.",a:{h:[86,56],n:[80,64],hp:[50,86],k1:[34,88],f1:[18,88],k2:[34,89],f2:[18,89],e1:[82,77],w1:[82,90],e2:[83,77],w2:[83,90]},b:{h:[58,28],n:[60,36],hp:[58,62],k1:[74,72],f1:[82,90],k2:[44,72],f2:[36,90],e1:[72,40],w1:[86,44],e2:[48,42],w2:[34,46]},l:["On the board","Surf stance"]}
 ];
-let SK=null,CT=null;
+let SK=null,CT=null,STV="";
 function sheetFor(k){
   const sl=findSlot(k);if(!sl)return;SK=k;const e=E[k]||{},c=CAT[sl.k];CT=e.ctype||"Run";
   const head=`<div class="top"><h2 style="color:${c[1]}">${sl.k==="str"?esc(W(sl.wo).n):c[0]}</h2><button class="x" data-close="1" aria-label="Close">×</button></div><div style="color:var(--mut);font-size:14px">${nice(dOf(sl.date),{weekday:"long",day:"numeric",month:"long"})}${sl.s?" · "+esc(sl.s):""}</div>`;
@@ -412,7 +414,7 @@ function sheetFor(k){
   if(sl.k==="surf"||sl.k==="heat")body=`<label for="nt">Note (optional)</label><textarea id="nt" placeholder="Spot, conditions (swell, wind, tide), what went well, what didn't…">${esc(e.note)}</textarea>`;
   if(sl.k==="cardio")body=`<label>Type</label><div class="seg" id="seg">${["Run","Bike","Swim"].map(x=>`<button aria-pressed="${x===CT}" data-ct="${x}">${x}</button>`).join("")}</div><div class="two"><div><label for="mn">Time (min)</label><input id="mn" type="number" inputmode="decimal" min="0" value="${esc(e.min||"")}"></div><div><label for="km">Distance (km)</label><input id="km" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(e.km||"")}"></div></div><label for="nt">Note (optional)</label><textarea id="nt" placeholder="How did it feel? Route, pace, anything worth noting…">${esc(e.note)}</textarea>`;
   if(sl.k==="free")body=`<label for="wh">What did you do?</label><input id="wh" maxlength="80" placeholder="e.g. skateboarding, yoga, football, gym" value="${esc(e.what||"")}"><label for="mn">Time (min)</label><input id="mn" type="number" inputmode="decimal" min="0" value="${esc(e.min||"")}"><label for="nt">Note (optional)</label><textarea id="nt" placeholder="How was it? Anything worth remembering…">${esc(e.note)}</textarea>`;
-  if(sl.k==="stretch"){const v=vidOf(sl);body=`<label>Follow-along video</label><a class="vlink" href="${VIDS[v]}" target="_blank" rel="noopener">▶ Watch stretching video ${v+1} on YouTube</a><label>Or do this routine · 15–20 min</label>${STRETCH.map(stCard).join("")}`}
+  if(sl.k==="stretch"){STV=e.stv||"";body=`<label>Choose your stretching · 15–20 min</label><div class="vch">${VIDS.map((u,i)=>`<a class="vbtn${String(i+1)===String(STV)?" on":""}" href="${u}" target="_blank" rel="noopener" data-stv="${i+1}">▶ Video ${i+1}</a>`).join("")}<button type="button" class="vbtn${STV==="routine"?" on":""}" data-strt="1">Lineup routine</button></div><p class="msg" id="stvmsg">${STV?(STV==="routine"?"You chose the Lineup routine.":"You chose video "+esc(STV)+"."):"Pick a follow-along video or the Lineup routine."}</p><div id="strt"${STV==="routine"?"":' class="hide"'}>${STRETCH.map(stCard).join("")}</div>`}
   if(sl.k==="str"){const w=W(sl.wo),runs=RUNS.filter(x=>x.g===w.id).slice(-4).reverse();
     body=`<p style="margin:10px 0 0">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}. Warm-up first, then the workout.</p>
     <label>Your times</label>${runs.length?`<table class="tt">${runs.map(x=>`<tr><td>${esc(nice(dOf(x.date)))}</td><td class="n">${fmt(x.ms)}${x.ms===best(w.id)?'<span class="best">best</span>':""}</td></tr>`).join("")}</table>`:`<div class="empty">No time yet. This one will set the first.</div>`}`}
@@ -550,7 +552,7 @@ function endRun(){clearInterval(tick);R=null;$("run").classList.add("hide");docu
 let TAB="plan";
 function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats"){renderStats();if(ISCOACH&&FB)loadInvite().then(c=>{const el=$("invc");if(el&&!el.value)el.value=c})}}
 function setTab(t){TAB=t;if(t==="wos"&&FB&&AUTHU)loadBoard().then(()=>{if(TAB==="wos")renderWos()});for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);for(const k of["plan","wos","stats"])$(k).classList.toggle("hide",k!==t);render();scrollTo(0,0)}
-document.addEventListener("click",ev=>{
+document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]");if(va){STV=va.dataset.stv;const r=$("strt");if(r)r.classList.add("hide");for(const x of document.querySelectorAll(".vbtn"))x.classList.toggle("on",x===va);const mm=$("stvmsg");if(mm)mm.textContent="You chose video "+STV+". Tap Save when you\u2019re done.";return}
   const b=ev.target.closest("button");if(!b){if(ev.target===$("ov"))closeSheet();return}const d=b.dataset;
   if(d.tab)setTab(d.tab);
   else if(d.wk!==undefined){VIEW=d.wk==="0"?cwk():Math.max(minW(),VIEW+Number(d.wk));renderPlan()}
@@ -564,7 +566,7 @@ document.addEventListener("click",ev=>{
   else if(d.close)closeSheet();
   else if(d.ct){CT=d.ct;for(const x of document.querySelectorAll("#seg button"))x.setAttribute("aria-pressed",x.dataset.ct===CT)}
   else if(d.save||d.undo){const sl=findSlot(SK),e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k},E[SK]||{});if(sl.extra)e.extra=true;
-    const nt=$("nt");if(nt)e.note=nt.value.trim().slice(0,2000);if(sl.k==="cardio"){e.ctype=CT;e.min=$("mn").value;e.km=$("km").value}if(sl.k==="free"){e.what=$("wh").value.trim().slice(0,80);e.min=$("mn").value}
+    const nt=$("nt");if(nt)e.note=nt.value.trim().slice(0,2000);if(sl.k==="cardio"){e.ctype=CT;e.min=$("mn").value;e.km=$("km").value}if(sl.k==="free"){e.what=$("wh").value.trim().slice(0,80);e.min=$("mn").value}if(sl.k==="stretch"&&STV)e.stv=STV;
     e.done=!d.undo;putE(e);closeSheet();renderPlan()}
   else if(d.mark){const sl=findSlot(d.mark),e=Object.assign({key:d.mark,date:d.mark.split("|")[0],k:"str",wo:sl.wo},E[d.mark]||{});if(sl.extra)e.extra=true;e.done=!e.done;putE(e);closeSheet();renderPlan()}
   else if(d.mv||d.mvp){const t=d.mv||$("mvdt").value;if(!t||dOf(t)<PREP)return;const sl=findSlot(SK);const e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k,s:sl.s},sl.wo?{wo:sl.wo}:{},E[SK]||{});
@@ -573,6 +575,7 @@ document.addEventListener("click",ev=>{
   else if(d.wsel!==undefined){WSEL=d.wsel||null;renderWos();scrollTo(0,0)}
   else if(b.id==="exp")exportPdf();
   else if(b.id==="bk")saveBackup();
+  else if(d.strt){STV="routine";$("strt").classList.remove("hide");for(const x of document.querySelectorAll(".vbtn"))x.classList.toggle("on",x===b);$("stvmsg").textContent="You chose the Lineup routine."}
   else if(b.id==="lreset")doReset();
   else if(b.id==="lreg")setReg(!REG);
   else if(b.id==="pedit")openProfile(false,CUR);
