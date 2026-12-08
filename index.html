@@ -200,7 +200,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.7 · 8 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.8 · 8 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -310,7 +310,7 @@ const lbl=x=>x.k==="rest"?`${x.n} s rest`:`${x.n} ${M[x.k].n}${x.x?" "+x.x:""}`;
 const PLAN=[["nyx","athena"],["nemesis","morpheus"],["metis","persephone"],["nyx","athena",1],["hyperion","prometheus"],["thanatos","kentauros"],["venus","aphrodite"],["nemesis","morpheus",1],["prometheus","dione"],["kentauros","gaia"],["aphrodite","helios"],["metis","persephone",1]];
 const CAT={surf:["Surf","var(--surf)"],str:["Strength","var(--str)"],cardio:["Cardio","var(--cardio)"],stretch:["Stretching","var(--stretch)"],heat:["Heat sim","var(--heat)"],free:["Free training","var(--free)"]};
 const T=[
- [{k:"surf",s:"Duna Surf Club"}],
+ [{k:"surf",s:"Duna Surf Club"},{k:"stretch"}],
  [{k:"surf"},{k:"str",p:0},{k:"stretch"}],
  [{k:"surf"},{k:"cardio"},{k:"stretch"}],
  [{k:"surf"}],
@@ -607,7 +607,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.7",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.8",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
