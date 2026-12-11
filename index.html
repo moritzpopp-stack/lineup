@@ -194,13 +194,14 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .acts .sec{background:var(--card);border:1.5px solid var(--line);font-weight:600;padding:0 16px}
 .acts .del{color:var(--acc);font-weight:600;padding:0 12px}
 .mvd{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.mvd button{background:var(--card);border:1.5px solid var(--line);font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 0}.mvd small{font-weight:500;color:var(--mut)}.mvd button.og{border-color:var(--ink)}
+.wud{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}.wud summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.wud ol{margin:0 0 10px;padding-left:20px;font-size:15px}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .types button{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--c);text-align:left;padding:10px 12px;font-weight:700;min-height:56px}
 .wlist button{display:flex;justify-content:space-between;width:100%;background:var(--card);border:1px solid var(--line);margin-bottom:6px;padding:8px 12px;text-align:left}
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.9 · 11 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.10 · 11 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -421,6 +422,8 @@ function sheetFor(k){
   if(sl.k==="stretch"){STV=e.stv||"";body=`<label>Choose your stretching · 15–20 min</label><div class="vch">${VIDS.map((u,i)=>`<a class="vbtn${String(i+1)===String(STV)?" on":""}" href="${u}" target="_blank" rel="noopener" data-stv="${i+1}"><span class="th"><img src="https://i.ytimg.com/vi/${u.split("v=")[1]}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i>▶</i></span><b>Video ${i+1}</b></a>`).join("")}<button type="button" class="vbtn${STV==="routine"?" on":""}" data-strt="1"><span class="th rt">${fig(STRETCH[1].b)}</span><b>Lineup routine</b></button></div><p class="msg" id="stvmsg">${STV?(STV==="routine"?"You chose the Lineup routine.":"You chose video "+esc(STV)+"."):"Pick a follow-along video or the Lineup routine."}</p><div id="strt"${STV==="routine"?"":' class="hide"'}>${STRETCH.map(stCard).join("")}</div>`}
   if(sl.k==="str"){const w=W(sl.wo),runs=RUNS.filter(x=>x.g===w.id).slice(-4).reverse();
     body=`<p style="margin:10px 0 0">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}. Warm-up first, then the workout.</p>
+    <details class="wud"><summary>Warm-up · ${WARM.R[0].length} moves</summary><ol>${WARM.R[0].map(x=>`<li>${lbl(x)}</li>`).join("")}</ol></details>
+    <label>The workout</label><div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
     <label>Your times</label>${runs.length?`<table class="tt">${runs.map(x=>`<tr><td>${esc(nice(dOf(x.date)))}</td><td class="n">${fmt(x.ms)}${x.ms===best(w.id)?'<span class="best">best</span>':""}</td></tr>`).join("")}</table>`:`<div class="empty">No time yet. This one will set the first.</div>`}`}
   let acts=`<div class="acts">`;
   if(sl.k==="str")acts+=`<button class="pri" data-run="${esc(k)}">Start warm-up + workout</button><button class="sec" data-mark="${esc(k)}">${e.done?"Mark as not done":"Done without timer"}</button>`;
@@ -613,7 +616,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.9",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.10",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
