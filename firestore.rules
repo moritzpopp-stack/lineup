@@ -17,8 +17,8 @@ service cloud.firestore {
 
     // Personal invites by email: the coach creates them, the invited person can read and mark theirs.
     match /invites/{email} {
-      allow read, update: if isCoach() || (signedIn() && request.auth.token.email.lower() == email);
-      allow create, delete: if isCoach();
+      allow read, update, delete: if isCoach() || (signedIn() && request.auth.token.email.lower() == email);
+      allow create: if isCoach();
     }
     // Invite code (optional): only the coach can read or change it.
     match /config/invite {
@@ -35,7 +35,7 @@ service cloud.firestore {
       allow read: if isMember() || isCoach();
       allow create: if isSelf(uid) && (isCoach() || isLegacyLara() || invited() || inviteOk());
       allow update: if (isSelf(uid) && request.resource.data.invite == resource.data.invite) || isCoach();
-      allow delete: if isCoach();
+      allow delete: if isSelf(uid) || isCoach();
 
       // Ticks, notes, cardio: only the athlete and the coach.
       match /entries/{id} {
