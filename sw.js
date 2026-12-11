@@ -1,5 +1,5 @@
 // Lineup service worker: works offline after the first visit.
-const CACHE = "lineup-v3.11";
+const CACHE = "lineup-v3.12";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo-96.png", "./icons/favicon-32.png"];
 
 self.addEventListener("install", e => {
