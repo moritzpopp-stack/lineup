@@ -7,12 +7,20 @@ service cloud.firestore {
     function isLegacyLara() { return signedIn() && request.auth.token.email == 'lara.popp@outlook.de'; }
     function isMember() { return signedIn() && exists(/databases/$(database)/documents/athletes/$(request.auth.uid)); }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function invited() {
+      return signedIn() && exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower()));
+    }
     function inviteOk() {
       return exists(/databases/$(database)/documents/config/invite)
         && request.resource.data.invite == get(/databases/$(database)/documents/config/invite).data.code;
     }
 
-    // Invite code: only the coach can read or change it.
+    // Personal invites by email: the coach creates them, the invited person can read and mark theirs.
+    match /invites/{email} {
+      allow read, update: if isCoach() || (signedIn() && request.auth.token.email.lower() == email);
+      allow create, delete: if isCoach();
+    }
+    // Invite code (optional): only the coach can read or change it.
     match /config/invite {
       allow read, write: if isCoach();
     }
@@ -25,7 +33,7 @@ service cloud.firestore {
     // One profile per athlete (name, plan, start date, colour).
     match /athletes/{uid} {
       allow read: if isMember() || isCoach();
-      allow create: if isSelf(uid) && (isCoach() || isLegacyLara() || inviteOk());
+      allow create: if isSelf(uid) && (isCoach() || isLegacyLara() || invited() || inviteOk());
       allow update: if (isSelf(uid) && request.resource.data.invite == resource.data.invite) || isCoach();
       allow delete: if isCoach();
 

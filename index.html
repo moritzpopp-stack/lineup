@@ -67,11 +67,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .seg2 button small{color:#9c9da3;font-size:12px;line-height:1.3}.seg2 button[aria-pressed=true]{border-color:var(--acc);background:#2a1622}
 .cols{display:flex;gap:10px;flex-wrap:wrap}.cols button{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid transparent}.cols button[aria-pressed=true]{border-color:#f1f0ec;box-shadow:0 0 0 2px #141518 inset}
 #ath{background:#1f2024;color:#f1f0ec;border:1.5px solid #34363c;border-radius:8px;font-size:14px;padding:4px 8px;margin-right:8px;min-height:34px}
+.cl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}.cin{width:100%;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);min-height:44px}.smb{min-height:36px!important;padding:0 10px!important;font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
 .lmsg{min-height:22px;color:#ffb3d6!important;font-size:14px}
 </style>
 <section id="login" class="login hide" role="dialog" aria-label="Sign in"><div class="lbox"><img src="icons/icon-192.png" alt=""><h1>Lineup</h1><p>Sign in to save your training in the cloud.</p>
-<form id="lform"><input id="lem" type="email" autocomplete="username" placeholder="Email" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" required><div id="linvw" class="hide"><input id="linv" autocomplete="off" placeholder="Invite code"></div><button class="lgo" id="lgob" type="submit">Sign in</button></form>
+<form id="lform"><input id="lem" type="email" autocomplete="username" placeholder="Email" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" required><div id="linvw" class="hide"><input id="linv" autocomplete="off" placeholder="Invite code (only if you got one)"></div><button class="lgo" id="lgob" type="submit">Sign in</button></form>
 <button class="lnk" id="lreg">New here? Create an account with an invite code</button><button class="lnk" id="lreset">Forgot password?</button><button class="lnk" id="lskip">Use without account (saved only on this phone)</button><p class="lmsg" id="lmsg"></p></div></section>
 <section id="prof" class="login hide" role="dialog" aria-label="Profile"></section>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="plan" aria-selected="true">Plan</button><button role="tab" data-tab="wos" aria-selected="false">Workouts</button><button role="tab" data-tab="stats" aria-selected="false">Stats</button></nav>
@@ -201,7 +202,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.10 · 11 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.11 · 11 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -217,6 +218,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .cur h2{font-size:clamp(34px,9vw,50px)}
 .cur p{color:var(--mut);margin:6px 0 0}
 .cur .frames{max-width:500px;margin:10px auto 0}
+.cur.ready{text-align:center}.cur.ready .n{color:var(--ink);font-size:clamp(90px,26vw,150px)}.cur.ready .rdy{margin:0;font-weight:700;color:var(--acc)}.cur.ready h2{margin-top:6px}
 .cur.rest{background:var(--soft);text-align:center}.cur.rest .n{color:var(--ink)}
 .cur.mid{text-align:center}.cur.mid h2{margin:8px 0}
 .nx{font-size:14px;color:var(--mut)}.nx b{color:var(--ink)}
@@ -496,7 +498,11 @@ function renderStats(){
   ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p>
   ${CUR?`<table class="tt"><tr><td>Athlete</td><td class="n"><span class="dot" style="background:${esc(PROF.color)}"></span>${esc(PROF.name)}</td></tr><tr><td>Plan</td><td class="n">${FREE?"Free":"Surf plan"} · from ${esc(nice(D0,{day:"numeric",month:"short",year:"numeric"}))}</td></tr></table>`:""}
   <div class="acts">${CUR&&(CUR===ME||ISCOACH)?`<button class="sec" id="pedit">Edit profile</button>`:""}<button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
-  ${ISCOACH?`<div class="box"><h3>Coach</h3><p class="msg" style="margin-top:0">New athletes register with this invite code. Change it any time; existing athletes keep access.</p><div class="two"><input id="invc" placeholder="Invite code" autocomplete="off" style="font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"><button class="sec" id="invs" style="background:var(--card);border:1.5px solid var(--line);font-weight:600">Save code</button></div><div class="msg" id="invmsg"></div>
+  ${ISCOACH?`<div class="box"><h3>Coach</h3>
+  <label class="cl">Invite an athlete</label><input id="iem" type="email" placeholder="Email" class="cin"><div class="two" style="margin-top:6px"><input id="inm" placeholder="Name (optional)" class="cin"><select id="ipl" class="cin"><option value="free">Free plan</option><option value="surf">Surf plan</option></select></div>
+  <div class="two" style="margin-top:6px"><input id="ist" type="date" value="${ymd(today())}" class="cin" aria-label="Start date"><button class="pri" id="icr" style="background:var(--ink);color:var(--bg);font-weight:700">Create invite</button></div><div class="msg" id="invmsg2"></div>
+  <div id="invl">${invListHtml()}</div>
+  <label class="cl">Invite code (optional, e.g. for a whole group)</label><p class="msg" style="margin-top:0">People without a personal invite can also register with this code. Leave it empty if you only use invites.</p><div class="two"><input id="invc" placeholder="Invite code" autocomplete="off" style="font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"><button class="sec" id="invs" style="background:var(--card);border:1.5px solid var(--line);font-weight:600">Save code</button></div><div class="msg" id="invmsg"></div>
   <label style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px">Athletes</label><table class="tt">${Object.entries(ATHS).map(([u,a])=>`<tr><td><span class="dot" style="background:${esc(a.color||"#999")}"></span>${esc(a.name||"Athlete")}${u===ME?" (you)":""}</td><td>${a.plan==="free"?"Free":"Surf"}</td><td class="n"><button class="sec" data-sw="${esc(u)}" style="min-height:36px;padding:0 10px;background:var(--card);border:1.5px solid var(--line);font-weight:600">${u===CUR?"Viewing":"View"}</button></td></tr>`).join("")}</table></div>`:""}
   <div class="box"><h3>Backup</h3><p class="msg" style="margin-top:0">Your training data lives on this phone. Save a backup file now and then (e.g. to iCloud Drive or send it to Dad), so nothing gets lost with a new phone.</p><div class="acts" style="margin-top:8px"><button class="pri" id="bk">Save backup</button><label class="sec rst" for="rsf">Restore backup</label><input type="file" id="rsf" accept=".json,application/json" class="hide"></div><div class="msg" id="bkmsg">${lastBk()?"Last backup: "+esc(new Date(lastBk()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"No backup saved yet."}</div></div>`;
 }
@@ -529,7 +535,8 @@ async function exportPdf(){
 
 /* ---------- run ---------- */
 let R=null,tick=null;
-const now=()=>R.acc+(R.paused||R.inRest?0:Date.now()-R.t0);
+const now=()=>R.acc+(R.paused||R.inRest||R.ready?0:Date.now()-R.t0);
+const READY=8;const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 let WL=null;
 async function wakeOn(){try{if(navigator.wakeLock&&!WL&&document.visibilityState==="visible"){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){WL=null}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
@@ -538,8 +545,15 @@ const hasRest=g=>{const w=W(g);return !!(w&&w.R.flat().some(x=>x.k==="rest"))};
 const oldT=x=>hasRest(x.g)&&!x.rt;
 function startRun(ids,slotKey){R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
 function beginWo(){const w=W(R.q[R.qi]),steps=[];w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
-  Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false});$("ctl").classList.remove("hide");step();clearInterval(tick);tick=setInterval(loop,200)}
-function loop(){if(!R||R.mid)return;$("clock").textContent=fmt(now());const s=R.steps[R.i];
+  Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");showReady();clearInterval(tick);tick=setInterval(loop,100)}
+function showReady(){const w=R.w,s=R.steps[0],m=M[s.k];
+  $("rnd").textContent=w.wu?"Warm-up":`Round 1/${w.R.length}`;$("stp").textContent=(w.wu?"":esc(w.n)+" · ")+"Get ready";$("pbar").style.width="0%";$("clock").textContent="0:00";
+  $("cur").className="cur ready";$("cur").innerHTML=`<p class="rdy">Get ready · starts in</p><div class="n" id="cd">${READY}</div><p class="rdy">First up</p><h2>${s.n}${typeof s.n==="number"?"×":""} ${m.n}${s.x?" "+s.x:""}</h2>${frames(m)}<p>${m.d}</p>`;
+  $("nx").innerHTML=R.steps[1]?`Then: <b>${lbl(R.steps[1])}</b>`:"";$("go").textContent="GO"}
+function startNow(){if(!R||!R.ready)return;R.ready=false;R.acc=0;R.t0=Date.now();buzz(350);step()}
+function loop(){if(!R||R.mid)return;$("clock").textContent=fmt(now());
+  if(R.ready){if(R.paused)return;const left=Math.ceil((R.readyEnd-Date.now())/1000),el=$("cd");if(el)el.textContent=Math.max(0,left);if(left<=3&&left>0&&left<R.lastBuzz){R.lastBuzz=left;buzz(80)}if(left<=0)startNow();return}
+  const s=R.steps[R.i];
   if(s&&s.k==="rest"&&!R.paused){const left=Math.ceil((R.restEnd-Date.now())/1000);const el=$("rest");if(el)el.textContent=Math.max(0,left);if(left<=0)next()}}
 function step(){const s=R.steps[R.i],w=R.w;
   $("rnd").textContent=w.wu?"Warm-up":`Round ${s.ri+1}/${w.R.length}`;$("stp").textContent=(w.wu?"":esc(w.n)+" · ")+`Move ${s.si+1}/${s.len}`;
@@ -548,7 +562,7 @@ function step(){const s=R.steps[R.i],w=R.w;
   else{const m=M[s.k];$("cur").className="cur";$("cur").innerHTML=`<div class="n">${s.n}${typeof s.n==="number"?"×":""}</div><h2>${m.n}${s.x?" "+s.x:""}</h2>${frames(m)}<p>${m.d}</p>`}
   const nx=R.steps[R.i+1];$("nx").innerHTML=nx?`Next: <b>${lbl(nx)}</b>${nx.ri!==s.ri?" · round "+(nx.ri+1):""}`:"Last move. Give it everything!";
   $("go").textContent=nx?"NEXT":"DONE"}
-function next(){if(!R||R.mid)return;if(R.inRest){R.inRest=false;R.t0=Date.now()}R.i++;if(R.i>=R.steps.length)finishWo();else step()}
+function next(){if(!R||R.mid)return;if(R.ready){startNow();return}if(R.inRest){R.inRest=false;R.t0=Date.now()}R.i++;if(R.i>=R.steps.length)finishWo();else step()}
 function finishWo(){clearInterval(tick);const ms=Math.round(now()),w=R.w,prev=best(w.id);
   const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:w.id,ms,date:ymd(today()),ts:Date.now(),rt:2};putRun(x);R.res.push({w,ms,prev});
   R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);
@@ -563,7 +577,7 @@ function endRun(){clearInterval(tick);wakeOff();R=null;$("run").classList.add("h
 
 /* ---------- events ---------- */
 let TAB="plan";
-function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats"){renderStats();if(ISCOACH&&FB)loadInvite().then(c=>{const el=$("invc");if(el&&!el.value)el.value=c})}}
+function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats"){renderStats();if(ISCOACH&&FB){loadInvite().then(c=>{const el=$("invc");if(el&&!el.value)el.value=c});loadInvites()}}}
 function setTab(t){TAB=t;if(t==="wos"&&FB&&AUTHU)loadBoard().then(()=>{if(TAB==="wos")renderWos()});for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);for(const k of["plan","wos","stats"])$(k).classList.toggle("hide",k!==t);render();scrollTo(0,0)}
 document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]");if(va){STV=va.dataset.stv;const r=$("strt");if(r)r.classList.add("hide");for(const x of document.querySelectorAll(".vbtn"))x.classList.toggle("on",x===va);const mm=$("stvmsg");if(mm)mm.textContent="You chose video "+STV+". Tap Save when you\u2019re done.";return}
   const b=ev.target.closest("button");if(!b){if(ev.target===$("ov"))closeSheet();return}const d=b.dataset;
@@ -600,6 +614,9 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.col){PSEL.color=d.col;for(const x of document.querySelectorAll("[data-col]"))x.setAttribute("aria-pressed",x.dataset.col===PSEL.color)}
   else if(d.sw){switchTo(d.sw);setTab("plan")}
   else if(b.id==="invs")saveInvite();
+  else if(b.id==="icr")createInvite();
+  else if(d.ish){const x=(INVS||[]).find(v=>v.id===d.ish);if(x)shareInvite(x)}
+  else if(d.idel)removeInvite(d.idel);
   else if(b.id==="lskip"){try{localStorage.setItem("lineup-nologin","1")}catch(e){}hideLogin()}
   else if(b.id==="lin"){try{localStorage.removeItem("lineup-nologin")}catch(e){}showLogin()}
   else if(b.id==="lout"){if(FB){FB.auth.signOut()}}
@@ -610,13 +627,13 @@ $("go").onclick=next;
 document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e);if(e.target.id==="pform")saveProfile(e)});
 document.addEventListener("change",e=>{if(e.target.id==="ath"){switchTo(e.target.value);return}if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-$("pause").onclick=()=>{if(!R)return;if(R.paused){if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
+$("pause").onclick=()=>{if(!R)return;if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.10",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.11",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
@@ -648,7 +665,7 @@ const FB_V="10.14.1";
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const COACH_EMAIL="moritz.popp@gmail.com",LEGACY_EMAIL="lara.popp@outlook.de";
 const COLORS=["#ff188e","#1f78b4","#169c7a","#7a5fd0","#d48a00","#e63b2e"];
-let PENDING_INVITE="",AUTHU=null,BOARD=null,BOARDT=0;
+let PENDING_INVITE="",INV=null,AUTHU=null,BOARD=null,BOARDT=0;
 async function startFirebase(){
   SYNC.mode="firebase";
   try{for(const m of["app","auth","firestore"])await loadJs(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${m}-compat.js`)}catch(e){SYNC.state="offline";loginGate();return}
@@ -660,7 +677,7 @@ async function startFirebase(){
     hideLogin();if(REG)setReg(false);ME=u.uid;ISCOACH=(u.email||"").toLowerCase()===COACH_EMAIL;
     let snap=null;try{snap=await fs.collection("athletes").doc(u.uid).get()}catch(e){}
     if(snap&&snap.exists){await afterProfile(snap.data())}
-    else openProfile(true);
+    else{let inv=null;try{const s=await fs.collection("invites").doc((u.email||"").toLowerCase()).get();if(s.exists)inv=s.data()}catch(e){}INV=inv;openProfile(true)}
   });
 }
 async function afterProfile(p){
@@ -691,9 +708,10 @@ function setReg(on){REG=on;$("linvw").classList.toggle("hide",!on);$("lgob").tex
 let PSEL={};
 function openProfile(isNew,uid){
   const editing=uid||ME,base=isNew?{name:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"Lara":"",plan:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"surf":"free",start:(AUTHU&&(AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)?"2026-12-14":ymd(today()),color:COLORS[[...String(AUTHU&&AUTHU.uid||"x")].reduce((s,c)=>s+c.charCodeAt(0),0)%COLORS.length]}:Object.assign({},ATHS[editing]);
+  if(isNew&&INV){if(INV.name)base.name=INV.name;if(INV.plan)base.plan=INV.plan;if(INV.start)base.start=INV.start;if(INV.color)base.color=INV.color}
   PSEL={isNew,uid:editing,color:base.color||COLORS[0],plan:base.plan||"free"};
-  const needInvite=isNew&&!ISCOACH&&(AUTHU&&(AUTHU.email||"").toLowerCase()!==LEGACY_EMAIL)&&!PENDING_INVITE;
-  $("prof").innerHTML=`<div class="lbox pbox"><h1 style="font-size:40px">${isNew?"Your profile":"Edit profile"}</h1><p>${isNew?"Tell Lineup who's training.":""}</p>
+  const needInvite=isNew&&!ISCOACH&&!INV&&(AUTHU&&(AUTHU.email||"").toLowerCase()!==LEGACY_EMAIL)&&!PENDING_INVITE;
+  $("prof").innerHTML=`<div class="lbox pbox"><h1 style="font-size:40px">${isNew?"Your profile":"Edit profile"}</h1><p>${isNew?(INV?"Your coach invited you. Check your details and start.":"Tell Lineup who's training."):""}</p>
   <form id="pform"><label for="pnm">Name</label><input id="pnm" maxlength="30" required value="${esc(base.name||"")}" placeholder="e.g. Lara">
   <label>Plan</label><div class="seg2">${[["surf","Surf plan","12-week surf program: surf, Lineup workouts, cardio, stretching"],["free","Free","Build your own week with +"]].map(([k,t,d])=>`<button type="button" data-pl="${k}" aria-pressed="${k===PSEL.plan}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
   <label for="pst">Start date</label><input id="pst" type="date" required value="${esc(base.start||ymd(today()))}">
@@ -710,11 +728,11 @@ async function saveProfile(ev){ev.preventDefault();const m=$("pmsg");
   const ref=FB.fs.collection("athletes").doc(PSEL.uid);
   try{
     if(PSEL.isNew){p.since=ymd(Math.min(today(),dOf(p.start)));p.invite=(($("pinv")&&$("pinv").value)||PENDING_INVITE||"").trim();p.created=Date.now();
-      await ref.set(p);PENDING_INVITE="";
+      await ref.set(p);PENDING_INVITE="";if(INV){try{await FB.fs.collection("invites").doc((AUTHU.email||"").toLowerCase()).set(Object.assign({},INV,{joined:true,uid:PSEL.uid,joinedAt:Date.now()}))}catch(e){}INV=null}
       if((AUTHU.email||"").toLowerCase()===LEGACY_EMAIL)await migrateLegacy(PSEL.uid);
       $("prof").classList.add("hide");await afterProfile(p);
     }else{const old=ATHS[PSEL.uid]||{};const np=Object.assign({},old,p);await ref.set(np);ATHS[PSEL.uid]=np;$("prof").classList.add("hide");if(PSEL.uid===CUR)switchTo(CUR);else render()}
-  }catch(e){m.textContent=(e&&e.code==="permission-denied")?"That invite code is not valid. Ask your coach for the current code.":"Could not save. Check your internet and try again."}}
+  }catch(e){m.textContent=(e&&e.code==="permission-denied")?"You're not invited yet, or the invite code is wrong. Ask your coach.":"Could not save. Check your internet and try again."}}
 async function migrateLegacy(uid){try{
   for(const n of["entries","runs"]){const s=await FB.fs.collection("athletes/lara/"+n).get();for(const d of s.docs)await FB.fs.collection("athletes/"+uid+"/"+n).doc(d.id).set(d.data())}
   for(const k of["lineup-entries-v1","lineup-runs-v1"]){const v=localStorage.getItem(k);if(v&&!localStorage.getItem(k+"-"+uid))localStorage.setItem(k+"-"+uid,v)}
@@ -726,12 +744,26 @@ async function loadBoard(){if(!FB||!AUTHU||Date.now()-BOARDT<60000&&BOARD)return
 function boardHtml(g){if(!BOARD||!BOARD[g])return"";const rows=Object.entries(BOARD[g]).sort((a,b)=>a[1].ms-b[1].ms);if(!rows.length)return"";
   return `<h2 class="sech" style="font-size:28px">Leaderboard</h2><table class="tt">${rows.map(([u,r],i)=>`<tr><td><span class="dot" style="background:${esc((ATHS[u]&&ATHS[u].color)||"#999")}"></span>${i+1}. ${esc((ATHS[u]&&ATHS[u].name)||"Athlete")}</td><td class="n">${fmt(r.ms)}${r.old?"*":""}</td></tr>`).join("")}</table>${rows.some(r=>r[1].old)?`<p class="msg">* Measured before 11 Dec 2026, when rests still counted.</p>`:""}`}
 /* ---------- coach ---------- */
+let INVS=null;
+async function loadInvites(){try{const s=await FB.fs.collection("invites").get();INVS=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.created||0)-(a.created||0))}catch(e){INVS=[]}const el=$("invl");if(el)el.innerHTML=invListHtml()}
+function invListHtml(){if(!INVS)return`<div class="msg">Loading invites…</div>`;if(!INVS.length)return`<div class="msg">No invites yet.</div>`;
+  return `<table class="tt">${INVS.map(x=>`<tr><td>${esc(x.name||x.email)}<div class="msg" style="margin:0">${esc(x.email)}</div></td><td>${x.joined?'<span class="best" style="margin:0">joined</span>':"pending"}</td><td class="n">${x.joined?"":`<button class="sec smb" data-ish="${esc(x.id)}">Share</button> <button class="del smb" data-idel="${esc(x.id)}">Remove</button>`}</td></tr>`).join("")}</table>`}
+const APPURL="https://moritzpopp-stack.github.io/lineup/";
+const invText=x=>`Hi${x.name?" "+x.name:""}! You're invited to Lineup, our training app.\n\n1. Open ${APPURL} in Safari (iPhone) or Chrome (Android).\n2. Tap "New here? Create an account".\n3. Use this email: ${x.email} and choose your own password (no invite code needed).\n4. Tip: add it to your home screen (Share → Add to Home Screen).\n\nSee you in the lineup!`;
+async function shareInvite(x){const t=invText(x),m=$("invmsg2");
+  try{if(navigator.share){await navigator.share({title:"Lineup invite",text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);if(m)m.textContent="Invite text copied. Paste it into WhatsApp or an email."}catch(e){if(m)m.innerHTML="Copy this text:<br><textarea readonly style=\"width:100%;min-height:150px\">"+esc(t)+"</textarea>"}}
+async function createInvite(){const m=$("invmsg2"),em=$("iem").value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent="Please enter a valid email.";return}
+  const x={email:em,name:$("inm").value.trim().slice(0,30),plan:$("ipl").value,start:$("ist").value||ymd(today()),color:COLORS[(INVS?INVS.length:0)%COLORS.length],created:Date.now(),joined:false};
+  m.textContent="Creating invite…";
+  try{await FB.fs.collection("invites").doc(em).set(x);m.textContent="Invite created. Now send it:";$("iem").value="";$("inm").value="";await loadInvites();shareInvite(x)}catch(e){m.textContent="Could not create the invite. Did you paste the new Firebase rules?"}}
+async function removeInvite(id){try{await FB.fs.collection("invites").doc(id).delete()}catch(e){}loadInvites()}
 async function loadInvite(){try{const s=await FB.fs.collection("config").doc("invite").get();return s.exists?(s.data().code||""):""}catch(e){return""}}
-async function saveInvite(){const v=$("invc").value.trim(),m=$("invmsg");if(v.length<4){m.textContent="Use at least 4 characters.";return}
+async function saveInvite(){const v=$("invc").value.trim(),m=$("invmsg");if(!v){try{await FB.fs.collection("config").doc("invite").delete();m.textContent="Invite code switched off. Only personal invites work now."}catch(e){m.textContent="Could not change the code."}return}if(v.length<4){m.textContent="Use at least 4 characters, or leave it empty to switch the code off.";return}
   try{await FB.fs.collection("config").doc("invite").set({code:v});m.textContent="Invite code saved."}catch(e){m.textContent="Could not save the code."}}
 async function doRegister(){const m=$("lmsg"),em=$("lem").value.trim(),pw=$("lpw").value,code=$("linv").value.trim();
   if(!FB){m.textContent="No connection to the server.";return}
-  if(!code){m.textContent="Please enter the invite code.";return}
   if(pw.length<6){m.textContent="The password needs at least 6 characters.";return}
   m.textContent="Creating account…";PENDING_INVITE=code;
   try{await FB.auth.createUserWithEmailAndPassword(em,pw);m.textContent=""}
