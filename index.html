@@ -168,6 +168,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wk{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px}
 .wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
 .wk i{display:block;width:100%;max-width:34px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.wk .wc{font-size:12px;font-weight:700;color:var(--ink);min-height:15px;line-height:15px}.wk span small{display:block;font-size:10px;line-height:12px;text-transform:uppercase;letter-spacing:.02em}.wk{height:150px}
 .wk i.dl{background:var(--mut)}
 .wk div.cw span{color:var(--ink);font-weight:700}
 .rst{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;cursor:pointer;background:var(--card);border:1.5px solid var(--line);font-weight:600;padding:0 16px;font-size:16px;color:var(--ink);margin:0}
@@ -203,7 +204,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.14 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.15 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -495,7 +496,7 @@ function renderStats(){
   $("stats").innerHTML=`<h2 class="sech" style="margin-top:6px">Stats</h2>
   <div class="kpis"><div class="kpi"><b>${prepNow?ws.extra:ws.pct+"%"}</b><span>${prepNow?"sessions this week":"this week done"}</span></div><div class="kpi"><b>${FREE?Object.values(E).filter(e=>e.done).length:streak()}</b><span>${FREE?"sessions in total":"week streak (75%+)"}</span></div><div class="kpi"><b>${tt.surf}</b><span>surf sessions</span></div><div class="kpi"><b>${tt.str}</b><span>strength sessions</span></div></div>
   <div class="box"><h3>This week</h3>${Object.keys(CAT).filter(k=>ws.c[k]).map(k=>{const[a,b]=ws.c[k];return `<div class="crow" style="--c:${CAT[k][1]}"><span>${CAT[k][0]}</span><div class="bar"><i style="width:${b?Math.min(100,a/b*100):100}%"></i></div><span class="n">${b?a+"/"+b:a}</span></div>`}).join("")||`<div class="msg">Nothing ticked off yet this week.</div>`}</div>
-  <div class="box"><h3>Weeks</h3><div class="wk">${FREE?(()=>{const ws2=weeks.map(w=>weekStats(w).extra),mx=Math.max(3,...ws2);return weeks.map((w,j)=>`<div class="${w===cw?"cw":""}" title="${ws2[j]} sessions"><i style="height:${w>cw?0:Math.max(2,ws2[j]/mx*100)}%"></i><span>${nice(D0+w*7,{day:"numeric"})}</span></div>`).join("")})():weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">${FREE?"Sessions per week (label = Monday).":"Share of planned sessions done per week. Grey = easy week."}</div></div>
+  <div class="box"><h3>Weeks</h3><div class="wk">${FREE?(()=>{const ws2=weeks.map(w=>weekStats(w).extra),mx=Math.max(3,...ws2);return weeks.map((w,j)=>{const d=D0+w*7,dd=+nice(d,{day:"numeric"}),mo=j===0||dd<=7;return `<div class="${w===cw?"cw":""}" title="${ws2[j]} sessions"><b class="wc">${w<=cw&&ws2[j]?ws2[j]:""}</b><i style="height:${w>cw?0:Math.max(2,ws2[j]/mx*72)}%"></i><span>${dd}<small>${mo?nice(d,{month:"short"}):"&nbsp;"}</small></span></div>`}).join("")})():weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">${FREE?"Sessions per week, labelled with the Monday it starts.":"Share of planned sessions done per week. Grey = easy week."}</div></div>
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
   <button class="exp" id="exp">Export stats as PDF</button><div class="msg" id="expmsg"></div>
@@ -644,7 +645,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.14",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.15",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
