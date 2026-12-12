@@ -205,7 +205,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.25 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.26 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -524,6 +524,7 @@ function renderStats(){
   <div class="box"><h3>Weeks</h3><div class="wk">${FREE?(()=>{const ws2=weeks.map(w=>weekStats(w).extra),mx=Math.max(3,...ws2);return weeks.map((w,j)=>{const d=D0+w*7,dd=+nice(d,{day:"numeric"}),mo=j===0||dd<=7;return `<div class="${w===cw?"cw":""}" title="${ws2[j]} sessions"><b class="wc">${w<=cw&&ws2[j]?ws2[j]:""}</b><i style="height:${w>cw?0:Math.max(2,ws2[j]/mx*72)}%"></i><span>${dd}<small>${mo?nice(d,{month:"short"}):"&nbsp;"}</small></span></div>`}).join("")})():weeks.map(w=>{const s=weekStats(w),i=winfo(w);return `<div class="${w===cw?"cw":""}" title="Week ${i.wk}: ${s.pct}%"><i class="${i.deload?"dl":""}" style="height:${w>cw?0:Math.max(2,s.pct)}%"></i><span>${i.wk}</span></div>`}).join("")}</div><div class="msg">${FREE?"Sessions per week, labelled with the Monday it starts.":"Share of planned sessions done per week. Grey = easy week."}</div></div>
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
+  ${exBox()}
   ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p>
   ${CUR?`<table class="tt"><tr><td>Athlete</td><td class="n"><span class="dot" style="background:${esc(PROF.color)}"></span>${esc(PROF.name)}</td></tr><tr><td>Plan</td><td class="n">${FREE?"Free":"Surf plan"} · from ${esc(nice(D0,{day:"numeric",month:"short",year:"numeric"}))}</td></tr></table>`:""}
   <div class="acts">${CUR&&(CUR===ME||ISCOACH)?`<button class="sec" id="pedit">Edit profile</button>`:""}<button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
@@ -533,7 +534,6 @@ function renderStats(){
   <div id="invl">${invListHtml()}</div>
   <label class="cl">Invite code (optional, e.g. for a whole group)</label><p class="msg" style="margin-top:0">People without a personal invite can also register with this code. Leave it empty if you only use invites.</p><div class="two"><input id="invc" placeholder="Invite code" autocomplete="off" style="font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"><button class="sec" id="invs" style="background:var(--card);border:1.5px solid var(--line);font-weight:600">Save code</button></div><div class="msg" id="invmsg"></div>
   <label style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px">Athletes</label><table class="tt">${Object.entries(ATHS).map(([u,a])=>`<tr><td><span class="dot" style="background:${esc(a.color||"#999")}"></span>${esc(a.name||"Athlete")}${u===ME?" (you)":""}</td><td>${a.plan==="free"?"Free":"Surf"}</td><td class="n"><button class="sec" data-sw="${esc(u)}" style="min-height:36px;padding:0 10px;background:var(--card);border:1.5px solid var(--line);font-weight:600">${u===CUR?"Viewing":"View"}</button>${u===ME?"":` <button class="obtn red" data-adel="${esc(u)}" style="width:auto;min-height:36px;padding:0 10px">Delete</button>`}</td></tr>`).join("")}</table></div>`:""}
-  ${exBox()}
   <div class="box"><h3>Backup</h3><p class="msg" style="margin-top:0">Your training data lives on this phone. Save a backup file now and then (e.g. to iCloud Drive or send it to Dad), so nothing gets lost with a new phone.</p><div class="acts" style="margin-top:8px"><button class="pri" id="bk">Save backup</button><label class="sec rst" for="rsf">Restore backup</label><input type="file" id="rsf" accept=".json,application/json" class="hide"></div><div class="msg" id="bkmsg">${lastBk()?"Last backup: "+esc(new Date(lastBk()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})):"No backup saved yet."}</div></div>`;
 }
 async function exportPdf(){
@@ -698,7 +698,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.25",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.26",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
