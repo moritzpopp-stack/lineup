@@ -204,7 +204,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.18 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.19 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -413,7 +413,7 @@ const VIDS=["https://www.youtube.com/watch?v=NTqVG9Kt070","https://www.youtube.c
 const SPOS={1:0,2:1,4:2,5:3,6:4};
 function vidOf(sl){const n=dOf(sl.date);if(n<D0||sl.extra)return((n%4)+4)%4;const w=widxOf(n),dow=n-D0-w*7;return(w*5+(SPOS[dow]||0))%4}
 const STRETCH=[
- {img:"img/st01.jpg",img2:"img/st01b.jpg",n:"Downward dog",t:"60 s",s:[["",60]],d:"Hands and feet on the floor, hips high, arms and back in one line. Slowly pedal the heels: one heel down, the other knee bends.",l:["Hips high","Pedal the heels"],a:{h:[40,70],n:[44,60],hp:[66,38],k1:[80,62],f1:[94,90],k2:[82,64],f2:[92,88],e1:[36,74],w1:[28,90],e2:[37,75],w2:[29,90]},b:{h:[40,70],n:[44,60],hp:[66,38],k1:[82,64],f1:[92,88],k2:[80,62],f2:[94,90],e1:[36,74],w1:[28,90],e2:[37,75],w2:[29,90]}},
+ {img:"img/st01.jpg",n:"Downward dog",t:"60 s",s:[["",60]],d:"Hands and feet on the floor, hips high, arms and back in one line. Slowly pedal the heels: one heel down, the other knee bends.",l:["Hips high","Pedal the heels"],a:{h:[40,70],n:[44,60],hp:[66,38],k1:[80,62],f1:[94,90],k2:[82,64],f2:[92,88],e1:[36,74],w1:[28,90],e2:[37,75],w2:[29,90]},b:{h:[40,70],n:[44,60],hp:[66,38],k1:[82,64],f1:[92,88],k2:[80,62],f2:[94,90],e1:[36,74],w1:[28,90],e2:[37,75],w2:[29,90]}},
  {img:"img/st02.jpg",n:"Ankle mobilisation",t:"45 s each side",s:[["Left",45],["Right",45]],d:"Half-kneel, hands on the front knee. Keep the front heel down and slowly push the knee forward over the toes, then back. Keep moving.",l:["Start","Knee over toes"],a:{h:[60,30],n:[60,40],hp:[56,64],k1:[74,64],f1:[76,90],k2:[44,89],f2:[26,90],e1:[66,52],w1:[74,62],e2:[65,53],w2:[73,63]},b:{h:[68,32],n:[66,42],hp:[62,66],k1:[86,70],f1:[78,90],k2:[50,89],f2:[32,90],e1:[74,54],w1:[84,66],e2:[73,55],w2:[83,67]}},
  {img:"img/st03.jpg",n:"Low lunge",t:"45 s each side",s:[["Left",45],["Right",45]],d:"Step one foot forward, back leg long behind you. Put both hands on the floor on the inside of the front foot. Let the hips sink down and forward, breathe and relax into it.",l:["Set up","Hips down"],a:{h:[56,28],n:[56,38],hp:[56,64],k1:[74,64],f1:[74,90],k2:[44,89],f2:[26,90],e1:[50,50],w1:[58,60],e2:[50,50],w2:[58,60]},b:{h:[86,56],n:[78,62],hp:[56,74],k1:[74,66],f1:[78,90],k2:[38,84],f2:[18,90],e1:[78,76],w1:[80,90],e2:[79,77],w2:[81,90]}},
  {img:"img/st04.jpg",n:"Kneeling quad stretch",t:"45 s each side",s:[["Left",45],["Right",45]],d:"Back knee on the floor, front knee at 90°. Grab the back foot with one hand and gently pull the heel towards your bum. Stay tall.",l:["Kneel","Foot to bum"],a:{h:[56,28],n:[56,38],hp:[56,64],k1:[74,64],f1:[74,90],k2:[44,89],f2:[26,90],e1:[50,50],w1:[58,60],e2:[50,50],w2:[58,60]},b:{h:[60,28],n:[60,38],hp:[60,64],k1:[78,64],f1:[78,90],k2:[48,89],f2:[44,66],e1:[66,50],w1:[74,60],e2:[52,52],w2:[44,64]}},
@@ -576,7 +576,7 @@ function stEnd(){const s=R.steps[R.i],nx=R.steps[R.i+1];R.ph="end";stHead();$("p
 function stLoop(){if(!R||!R.st||R.mid)return;$("clock").textContent=fmt(now());if(R.paused||R.ph==="end")return;
   const left=Math.ceil((R.phEnd-Date.now())/1000),el=$("cd");
   if(R.ph==="ready"){if(el)el.textContent=Math.max(0,left);if(left<=0)stGo();return}
-  if(el)el.textContent=fmt(Math.max(0,left)*1000);if(left<=3&&left>0&&left<R.lastBeep){R.lastBeep=left;beep(false)}if(left<=0){if(R.lastBeep>1&&!document.hidden)beep(false);stEnd()}}
+  if(el)el.textContent=fmt(Math.max(0,left)*1000);if(left<=3&&left<R.lastBeep){const n=Math.min(R.lastBeep,4)-Math.max(left,1);for(let k=0;k<n;k++)setTimeout(()=>beep(false),k*220);R.lastBeep=Math.max(left,1)}if(left<=0)stEnd()}
 function stNext(){audioOn();if(R.ph==="ready"){stGo();return}if(R.i+1>=R.steps.length){stFinish();return}R.i++;stReady()}
 function stFinish(){clearInterval(tick);const ms=Math.round(now());R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);wakeOff();
   if(R.slotKey){const sl=findSlot(R.slotKey);const e=Object.assign({key:R.slotKey,date:R.slotKey.split("|")[0],k:"stretch"},E[R.slotKey]||{},{done:true,stv:"routine",min:Math.round(ms/60000)});if(sl&&sl.extra)e.extra=true;putE(e)}
@@ -680,7 +680,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.18",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.19",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
