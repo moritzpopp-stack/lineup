@@ -204,7 +204,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.21 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.22 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -563,7 +563,7 @@ const oldT=x=>(hasRest(x.g)&&!x.rt)||(x.g==="warmup"&&(x.rt||0)<3);
 /* ---------- timed stretching ---------- */
 let AC=null;
 function audioOn(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}}
-function beep(long){buzz(long?300:90);try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=long?0.45:0.16;o.type="sine";o.frequency.value=long?1175:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+function beep(long,hi){buzz(long?300:90);try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=long?0.45:0.16;o.type="sine";o.frequency.value=long||hi?1175:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
 function startStretch(slotKey){audioOn();const steps=[];STRETCH.forEach((x,ei)=>x.s.forEach(([lab,sec],si)=>steps.push({ei,lab,sec,si,ns:x.s.length})));
   R={st:true,slotKey,steps,i:0,acc:0,t0:Date.now(),paused:false,pausedAt:0,mid:false};wakeOn();$("run").classList.remove("hide");document.body.style.overflow="hidden";$("ctl").classList.remove("hide");stReady();clearInterval(tick);tick=setInterval(stLoop,100)}
 const SREADY=10;
@@ -572,13 +572,13 @@ function stHead(){const s=R.steps[R.i];$("rnd").textContent="Stretching";$("stp"
   const nx=R.steps[R.i+1];$("nx").innerHTML=nx?`Next: <b>${esc(stLbl(nx))}</b>`:"Last one. Relax and breathe."}
 function stReady(){const s=R.steps[R.i],x=STRETCH[s.ei];R.ph="ready";R.phEnd=Date.now()+SREADY*1000;R.lastBeep=99;stHead();
   $("cur").className="cur ready";$("cur").innerHTML=`<p class="rdy">${R.i&&R.steps[R.i-1].ei===s.ei?"Switch":"Get ready"} · starts in</p><div class="n" id="cd">${SREADY}</div><p class="rdy">Up next · ${s.sec} s</p><h2>${esc(x.n)}${s.lab?` <span style="color:var(--acc)">${esc(s.lab)}</span>`:""}</h2>${stPic(x,/Right/.test(s.lab),/^Hold/.test(s.lab))}<p>${x.d}</p>`;$("go").textContent="GO"}
-function stGo(){const s=R.steps[R.i],x=STRETCH[s.ei];R.ph="go";R.phEnd=Date.now()+s.sec*1000;R.lastBeep=99;beep(true);stHead();
+function stGo(){const s=R.steps[R.i],x=STRETCH[s.ei];R.ph="go";R.phEnd=Date.now()+s.sec*1000;R.lastBeep=99;stHead();
   $("cur").className="cur stgo";$("cur").innerHTML=`<div class="n" id="cd">${fmt(s.sec*1000)}</div><h2>${esc(x.n)}${s.lab?` <span style="color:var(--acc)">${esc(s.lab)}</span>`:""}</h2>${stPic(x,/Right/.test(s.lab),/^Hold/.test(s.lab))}<p>${x.d}</p>`;$("go").textContent="NEXT"}
 function stEnd(){const s=R.steps[R.i],nx=R.steps[R.i+1];R.ph="end";stHead();$("pbar").style.width=((R.i+1)/R.steps.length*100)+"%";
   $("cur").className="cur stend";$("cur").innerHTML=nx?`<p class="rdy">Time!</p><h2>${nx.ei===s.ei?"Switch: "+esc(nx.lab):"Next: "+esc(stLbl(nx))}</h2><p>Tap NEXT when you're ready. Then you get ${READY} seconds.</p>`:`<p class="rdy">Time!</p><h2>That was the last one.</h2><p>Tap DONE to finish.</p>`;$("go").textContent=nx?"NEXT":"DONE"}
 function stLoop(){if(!R||!R.st||R.mid)return;$("clock").textContent=fmt(now());if(R.paused)return;
   const left=Math.ceil((R.phEnd-Date.now())/1000),el=$("cd");
-  if(R.ph==="ready"){if(el)el.textContent=Math.max(0,left);if(left<=0)stGo();return}
+  if(R.ph==="ready"){if(el)el.textContent=Math.max(0,left);if(left<=3&&left<R.lastBeep){const n=Math.min(R.lastBeep,4)-Math.max(left,1);for(let k=0;k<n;k++)setTimeout(()=>beep(false,true),k*220);R.lastBeep=Math.max(left,1)}if(left<=0)stGo();return}
   if(el)el.textContent=fmt(Math.max(0,left)*1000);if(left<=3&&left<R.lastBeep){const n=Math.min(R.lastBeep,4)-Math.max(left,1);for(let k=0;k<n;k++)setTimeout(()=>beep(false),k*220);R.lastBeep=Math.max(left,1)}if(left<=0)stAdv()}
 function stAdv(){if(R.i+1>=R.steps.length){stFinish();return}R.i++;stReady()}
 function stNext(){audioOn();if(R.ph==="ready"){stGo();return}stAdv()}
@@ -684,7 +684,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.21",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.22",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
