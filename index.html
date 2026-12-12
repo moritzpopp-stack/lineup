@@ -203,7 +203,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.13 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.14 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -544,7 +544,7 @@ const READY=8;const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}cat
 let WL=null;
 async function wakeOn(){try{if(navigator.wakeLock&&!WL&&document.visibilityState==="visible"){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){WL=null}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&R&&!R.mid)wakeOn()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(R&&!R.mid)wakeOn();else if(!R&&FB&&ME)checkThrones()});
 const hasRest=g=>{const w=W(g);return !!(w&&w.R.flat().some(x=>x.k==="rest"))};
 const oldT=x=>(hasRest(x.g)&&!x.rt)||(x.g==="warmup"&&(x.rt||0)<3);
 function startRun(ids,slotKey){R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
@@ -577,7 +577,7 @@ function finishWo(){clearInterval(tick);const ms=Math.round(now()),w=R.w,prev=be
   let m1,m2;if(prev==null){m1="First time on the board.";m2="This is the time to beat next round."}else if(ms<prev){m1="New best time!";m2=fmt(prev-ms)+" faster than your old best ("+fmt(prev)+")."}else{m1="Done. Strong.";m2=fmt(ms-prev)+" over your best ("+fmt(prev)+"). Next time."}
   $("rnd").textContent="Finished";$("stp").textContent="";wakeOff();$("cur").className="";
   $("cur").innerHTML=`<div class="res"><div class="w">${esc(w.n)}</div><div class="t">${fmt(ms)}</div><div class="m1">${m1}</div><div class="m2">${m2}</div></div><p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p><p class="msg">Stretching is next on the plan.</p>`;$("nx").textContent=""}
-function endRun(){clearInterval(tick);wakeOff();R=null;$("run").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("paused");$("pause").textContent="Pause";render()}
+function endRun(){clearInterval(tick);wakeOff();R=null;if(FB&&ME)setTimeout(checkThrones,2500);$("run").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("paused");$("pause").textContent="Pause";render()}
 
 /* ---------- events ---------- */
 let TAB="plan";
@@ -591,6 +591,8 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.op)sheetFor(d.op);
   else if(d.run){closeSheet();startRun(["warmup",findSlot(d.run).wo],d.run)}
   else if(d.solo)startRun([d.solo],null);
+  else if(d.thr){closeSheet();startRun([d.thr],null)}
+  else if(b.id==="throk")closeSheet();
   else if(d.add)addSheet(Number(d.add));
   else if(d.addk){const n=Number(d.n);if(d.addk==="str"){$("wl").innerHTML=`<label>Pick a workout</label><div class="wlist">${WO.map(w=>`<button data-addw="${w.id}" data-n="${n}"><span>${esc(w.n)}</span><small>${reps(w)} reps · score ${score(w)} · best ${fmt(best(w.id))}</small></button>`).join("")}</div>`}else addExtra(n,d.addk)}
   else if(d.addw)addExtra(Number(d.n),"str",d.addw);
@@ -642,7 +644,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.13",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.14",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
@@ -693,7 +695,7 @@ async function afterProfile(p){
   ATHS[ME]=p;
   if(ISCOACH){try{const all=await FB.fs.collection("athletes").get();all.docs.forEach(d=>{if(d.id!=="lara")ATHS[d.id]=d.data()})}catch(e){}}
   else{try{const all=await FB.fs.collection("athletes").get();all.docs.forEach(d=>{if(d.id!=="lara")ATHS[d.id]=d.data()})}catch(e){}}
-  switchTo(ME);setTab("plan");
+  switchTo(ME);setTab("plan");setTimeout(checkThrones,1500);
 }
 function switchTo(uid){
   const p=ATHS[uid];if(!p)return;CUR=uid;WSEL=null;PROF=Object.assign({name:"Athlete",plan:"free",start:ymd(today()),since:ymd(today()),color:COLORS[0]},p);applyProf();loadLocal();VIEW=cwk();
@@ -747,9 +749,22 @@ async function migrateLegacy(uid){try{
   for(const k of["lineup-entries-v1","lineup-runs-v1"]){const v=localStorage.getItem(k);if(v&&!localStorage.getItem(k+"-"+uid))localStorage.setItem(k+"-"+uid,v)}
 }catch(e){}}
 /* ---------- leaderboard ---------- */
-async function loadBoard(){if(!FB||!AUTHU||Date.now()-BOARDT<60000&&BOARD)return BOARD;BOARDT=Date.now();
-  const b={};try{for(const [uid,a] of Object.entries(ATHS)){const s=await FB.fs.collection("athletes/"+uid+"/runs").get();for(const d of s.docs){const x=d.data();if(!x||typeof x.ms!=="number")continue;const k=x.g;b[k]=b[k]||{};if(!b[k][uid]||x.ms<b[k][uid].ms)b[k][uid]={ms:x.ms,old:oldT(x)}}}}catch(e){}
+async function loadBoard(force){if(!FB||!AUTHU||!force&&Date.now()-BOARDT<60000&&BOARD)return BOARD;BOARDT=Date.now();BOARDERR=false;
+  const b={};try{for(const [uid,a] of Object.entries(ATHS)){const s=await FB.fs.collection("athletes/"+uid+"/runs").get();for(const d of s.docs){const x=d.data();if(!x||typeof x.ms!=="number")continue;const k=x.g;b[k]=b[k]||{};if(!b[k][uid]||x.ms<b[k][uid].ms)b[k][uid]={ms:x.ms,old:oldT(x)}}}}catch(e){BOARDERR=true}
   BOARD=b;return b}
+let BOARDERR=false,THRBUSY=false;
+async function checkThrones(){if(!FB||!AUTHU||!ME||!ATHS[ME]||THRBUSY||R)return;THRBUSY=true;
+  try{const b=await loadBoard(true);if(BOARDERR||!b)return;const me=ATHS[ME],had=me.thrones,th=Object.assign({},had||{}),lost=[];
+    for(const g of Object.keys(b)){const rows=b[g],mine=rows[ME];if(!mine)continue;let top=null;for(const [u,v] of Object.entries(rows))if(u!==ME&&(!top||v.ms<top.ms))top={u,ms:v.ms};
+      if(!top||mine.ms<=top.ms){th[g]=mine.ms}else if(had&&th[g]!=null){lost.push({g,by:top.u,ms:top.ms,mine:mine.ms});delete th[g]}else delete th[g]}
+    for(const g of Object.keys(th))if(!b[g]||!b[g][ME])delete th[g];
+    if(JSON.stringify(th)!==JSON.stringify(had||null)){const np=Object.assign({},me,{thrones:th});try{await FB.fs.collection("athletes").doc(ME).set(np);ATHS[ME]=np}catch(e){return}}
+    if(had&&lost.length)throneSheet(lost)}finally{THRBUSY=false}}
+const wn=g=>(W(g)||{n:g}).n;
+function throneSheet(lost){const nm=u=>esc((ATHS[u]&&ATHS[u].name)||"Someone"),one=lost.length===1;
+  openSheet(`<div style="font-size:44px;line-height:1">👑</div><h2>${one?"Your throne is gone":"You lost "+lost.length+" thrones"}</h2>
+  ${lost.map(x=>`<div class="icard"><div class="itop"><b>${esc(wn(x.g))}</b><span class="pill">${fmt(x.ms)}</span></div><div class="iem" style="margin-bottom:${one?0:10}px"><b style="color:var(--ink)">${nm(x.by)}</b> took it · your best ${fmt(x.mine)}</div>${one?"":`<button class="obtn" data-thr="${esc(x.g)}">Take back ${esc(wn(x.g))}</button>`}</div>`).join("")}
+  <p class="msg">Take it back?</p><div class="two" style="margin-top:8px"><button class="obtn" id="throk">OK</button>${one?`<button class="obtn redf" style="background:var(--acc);border-color:var(--acc)" data-thr="${esc(lost[0].g)}">Start ${esc(wn(lost[0].g))}</button>`:""}</div>`)}
 function boardHtml(g){if(!BOARD||!BOARD[g])return"";const rows=Object.entries(BOARD[g]).sort((a,b)=>a[1].ms-b[1].ms);if(!rows.length)return"";
   return `<h2 class="sech" style="font-size:28px">Leaderboard</h2><table class="tt">${rows.map(([u,r],i)=>`<tr><td><span class="dot" style="background:${esc((ATHS[u]&&ATHS[u].color)||"#999")}"></span>${i+1}. ${esc((ATHS[u]&&ATHS[u].name)||"Athlete")}</td><td class="n">${fmt(r.ms)}${r.old?"*":""}</td></tr>`).join("")}</table>${rows.some(r=>r[1].old)?`<p class="msg">* Measured before 11 Dec 2026, when rests still counted.</p>`:""}`}
 /* ---------- coach ---------- */
