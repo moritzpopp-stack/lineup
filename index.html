@@ -68,6 +68,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .cols{display:flex;gap:10px;flex-wrap:wrap}.cols button{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid transparent}.cols button[aria-pressed=true]{border-color:#f1f0ec;box-shadow:0 0 0 2px #141518 inset}
 #ath{background:#1f2024;color:#f1f0ec;border:1.5px solid #34363c;border-radius:8px;font-size:14px;padding:4px 8px;margin-right:8px;min-height:34px}
 .exh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.exh h3{margin:0}.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--mut);font-weight:600;font-size:13px;padding:7px 10px;min-height:34px}.seg button.on{background:var(--ink);color:var(--bg)}.exl{margin-top:12px}.exr{display:grid;grid-template-columns:minmax(0,42%) 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.exn{font-size:15px;overflow:hidden;text-overflow:ellipsis}.exn small{display:block;font-size:11px;color:var(--mut)}.exb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.exb i{display:block;height:100%;background:var(--acc);border-radius:4px}.exr b{font-size:16px;min-width:44px;text-align:right}
+.qt{text-align:center;margin:4px 0 10px}.qe{font-size:64px;line-height:1.1;animation:qpop .6s cubic-bezier(.2,1.6,.4,1)}.qx{font-size:19px;font-weight:700;margin-top:6px;line-height:1.3}@keyframes qpop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}.confetti{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}.trn{border:2px solid var(--acc);border-radius:14px;padding:12px 14px;margin-top:12px;background:var(--card);animation:qpop .7s cubic-bezier(.2,1.6,.4,1)}.trh{font-weight:800;color:var(--acc);font-size:17px;margin-bottom:4px}.tri{font-size:15px;padding:3px 0}.tgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tg{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}.tg.off .te{filter:grayscale(1);opacity:.45}.te{font-size:28px}.tn{font-weight:700;font-size:14px;margin-top:2px}.tv{font-size:12px;color:var(--mut);margin-top:2px}.tl{display:flex;gap:4px;margin-top:6px}.tl i{flex:1;height:5px;border-radius:3px;background:var(--line)}.tl i.on{background:var(--acc)}.tx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.tb span{font-size:18px;filter:grayscale(1);opacity:.3;margin-left:2px}.tb span.on{filter:none;opacity:1}
 .icard{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;background:var(--card)}.itop{display:flex;justify-content:space-between;align-items:center;gap:8px}.itop b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--mut);flex:none}.pill.ok{background:#1f9d55;color:#fff}.iem{font-size:13px;color:var(--mut);margin:2px 0 10px;word-break:break-all}.icard .two{margin:0}.obtn{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;width:100%}.obtn.red{color:#d92d20;border-color:#f3b4ae}.obtn.redf{background:#d92d20;color:#fff;border-color:#d92d20}.obtn:disabled{opacity:.4}
 .cl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}.cin{width:100%;font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);min-height:44px}.smb{min-height:36px!important;padding:0 10px!important;font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
@@ -205,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.26 · 12 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.27 · 14 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -514,7 +515,7 @@ function exBox(){const s=exStats(),mx=s.rows.length?s.rows[0].n:1,f=n=>n.toLocal
   return `<div class="box"><div class="exh"><h3>Exercises</h3><div class="seg"><button data-exm="m" class="${EXM==="m"?"on":""}">This month</button><button data-exm="a" class="${EXM==="a"?"on":""}">All time</button></div></div>
   ${s.rows.length?`<div class="exl">${s.rows.map(r=>`<div class="exr"><div class="exn">${esc(M[r.k].n)}<small>${r.c} workout${r.c===1?"":"s"}</small></div><div class="exb"><i style="width:${Math.max(3,r.n/mx*100)}%"></i></div><b>${f(r.n)}</b></div>`).join("")}</div><div class="msg">Total reps from all finished workouts, warm-up included.</div>`:`<div class="msg">No finished workouts ${EXM==="m"?"this month":"yet"}.</div>`}
   <h3 style="margin-top:16px">Stretching routine</h3><table class="tt"><tr><td>Routines done</td><td class="n">${s.sn}</td></tr><tr><td>Minutes stretched</td><td class="n">${f(s.smin)}</td></tr></table><div class="msg">Counts the Lineup routine started from the plan.</div></div>`}
-function renderStats(){
+function renderStats(){try{troCheck()}catch(e){}
   const cw=FREE?cwk():Math.max(0,widxOf(today())),ws=weekStats(cwk()),tt=totals(),from=FREE?Math.max(minW(),cw-11):Math.max(0,cw-11),prepNow=widxOf(today())<0||FREE;
   const weeks=[];for(let w=from;w<=Math.max(cw,from+11);w++)weeks.push(w);
   $("stats").innerHTML=`<h2 class="sech" style="margin-top:6px">Stats</h2>
@@ -525,6 +526,7 @@ function renderStats(){
   <div class="box"><h3>Totals</h3><table class="tt"><tr><td>Surf sessions</td><td class="n">${tt.surf}</td></tr><tr><td>Heat simulations</td><td class="n">${tt.heat}</td></tr><tr><td>Strength sessions</td><td class="n">${tt.str}</td></tr><tr><td>Cardio sessions</td><td class="n">${tt.cardio} · ${Math.round(tt.min)} min · ${Math.round(tt.km*10)/10} km</td></tr><tr><td>Stretching sessions</td><td class="n">${tt.stretch}</td></tr><tr><td>Free training</td><td class="n">${tt.free}</td></tr></table></div>
   <div class="box"><h3>Best times</h3><table class="tt"><tr><th>Workout</th><th class="n">Done</th><th class="n">Last</th><th class="n">Best</th></tr>${ALL.map(w=>{const rr=RUNS.filter(x=>x.g===w.id);return `<tr><td>${esc(w.n)}</td><td class="n">${rr.length}</td><td class="n">${rr.length?fmt(rr[rr.length-1].ms):"–"}</td><td class="n">${fmt(best(w.id))}</td></tr>`}).join("")}</table></div>
   ${exBox()}
+  ${troBox()}
   ${SYNC.mode==="firebase"?`<div class="box"><h3>Account &amp; sync</h3>${SYNC.user?`<p class="msg" style="margin-top:0">Signed in as <b>${esc(SYNC.user)}</b>. Training is saved in the cloud${SYNC.state==="error"?", but the last sync failed. Check your internet.":" and on this phone."}</p>
   ${CUR?`<table class="tt"><tr><td>Athlete</td><td class="n"><span class="dot" style="background:${esc(PROF.color)}"></span>${esc(PROF.name)}</td></tr><tr><td>Plan</td><td class="n">${FREE?"Free":"Surf plan"} · from ${esc(nice(D0,{day:"numeric",month:"short",year:"numeric"}))}</td></tr></table>`:""}
   <div class="acts">${CUR&&(CUR===ME||ISCOACH)?`<button class="sec" id="pedit">Edit profile</button>`:""}<button class="sec" id="lout">Sign out</button></div>`:`<p class="msg" style="margin-top:0">Not signed in. Your training is only saved on this phone.</p><div class="acts"><button class="pri" id="lin">Sign in</button></div>`}</div>`:""}
@@ -573,6 +575,60 @@ function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(R&&!R.mid)wakeOn();else if(!R&&FB&&ME)checkThrones()});
 const hasRest=g=>{const w=W(g);return !!(w&&w.R.flat().some(x=>x.k==="rest"))};
 const oldT=x=>(hasRest(x.g)&&!x.rt)||(x.g==="warmup"&&(x.rt||0)<3);
+/* ---------- rewards: quotes, confetti, trophies ---------- */
+const QUOTES=[["🌊","Paddled out, didn't wipe out. Nice!"],["🏄‍♀️","That was a clean barrel. Workout done."],["🦈","Even the sharks are impressed."],["🔥","Your muscles are sending you angry emails. Ignore them."],["🐢","Slow and steady? Nope. Fast and steady."],["💪","Strong arms = more waves. Science."],["🌴","Done. You've earned a coconut."],["🧃","Hydrate like a sea sponge."],["😎","Locals only. And you're one of them."],["🐙","Eight arms couldn't have done it better."],
+["🌊","Another set, another swell."],["🏄‍♀️","Pop-up power: unlocked."],["🐬","Dolphins would high-five you right now. If they had hands."],["🥥","Hard outside, sweet inside. Like a coconut. Like you."],["🧂","Salty? No. Sweaty? Very."],["🌞","Sun's out, quads out."],["🦀","Crabs walk sideways. You walk forward. Progress!"],["🐡","You puffed. You pushed. You finished."],["🧜‍♀️","Mermaid strength confirmed."],["🌈","After the burn comes the glow."],
+["🫡","Mission complete. Report back tomorrow."],["🍌","Banana time. You earned it."],["🛟","No rescue needed. You saved yourself."],["🎸","That workout rocked. Literally."],["🧠","Strong body, calm mind. Good combo."],["🐆","Fast like a cheetah, stubborn like a mule."],["🧊","Cool down. You're too hot right now."],["🌀","The wave was big. You were bigger."],["🚿","Shower: deserved. Snack: deserved. Nap: maybe."],["🐌","Even the snail made it. And you were faster."],
+["🌬️","Breathe in confidence, breathe out laziness."],["🥇","Not every day is a gold medal. Today kind of was."],["🪨","Rock solid. Like the reef, but nicer."],["🎯","Target hit. Next target loading…"],["🐻","Bear-level strength. Without the hibernation."],["🪁","You flew through that one."],["🍀","Luck had nothing to do with it."],["🏝️","One step closer to the perfect wave."],["⚓","Anchored. Unshakeable. Done."],["🦭","Seals train less and still get the fish. You train more."],
+["🧭","Direction: forward. Speed: full."],["🚀","Launch successful. Houston, we have muscles."],["🐝","Busy bee. Buzzing with power."],["🦩","Balance of a flamingo, power of a rhino."],["🌋","That was volcanic. Cool down slowly."],["🏁","Finish line crossed. Victory lap optional."],["🍦","Ice cream is a recovery food. Probably."],["🎶","Your heartbeat just dropped a new track."],["🧗‍♀️","Step by step, rep by rep, to the top."],["🦦","Sea otters hold hands. You hold the plank. Both cute."],
+["⛵","Wind in your sails, power in your legs."],["🛹","Smooth like a fresh skate park."],["🌟","Today's you beat yesterday's you."],["🦒","You stuck your neck out. And it paid off."],["🧩","One more piece of the puzzle. The puzzle is a champion."],["🐳","Whale of a workout."],["🥵","Sweat is just your body clapping for you."],["🕺","Victory dance. Do it. Nobody's watching."],["🏖️","Beach body? Every body on the beach is a beach body. Strong one, though."],["🎉","That's how it's done. See you next set!"]];
+const QWARM=[["⚡","Engine warm. Let's go!"],["🔥","Warmed up and ready to rip."],["🌡️","Temperature rising. Time for the real thing."],["🚦","Green light. Go get it."]];
+const QSTRETCH=[["🧘‍♀️","Bendy like seaweed. Well done."],["🐍","Smooth and flexible. Snake mode."],["🌿","Loose like kelp in the current."],["🐈","Cat-level stretching. Purrfect."],["🫧","Calm water, calm muscles."],["🦋","Light as a butterfly now."],["🌙","Relaxed and ready for the next session."],["🪷","Stretched, breathed, recharged."]];
+function qPick(list,key){let bag=[];const k="lineup-qbag-"+key;try{bag=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){}
+  bag=bag.filter(i=>i<list.length);if(!bag.length){bag=list.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const i=bag.shift();try{localStorage.setItem(k,JSON.stringify(bag))}catch(e){}return list[i]}
+function sitQuote(c){const hr=new Date().getHours(),dw=new Date().getDay();
+  if(c.throne)return["👑",`You took the throne on ${c.w} from ${c.throne}. Long live the queen!`];
+  if(c.pb)return["🏆",`New personal best! ${c.pb} faster than before.`];
+  if(c.first)return["🆕",`First time on ${c.w}. Welcome to the lineup!`];
+  if(Math.random()<0.4){if(hr<8)return["🌅","Dawn patrol! Most people are still asleep."];if(hr>=21)return["🌙","Night session. Respect."];if(dw===0||dw===6)return["🍩","Weekend warrior mode: on."]}
+  return qPick(QUOTES,"wo")}
+const qHtml=q=>`<div class="qt"><div class="qe">${q[0]}</div><div class="qx">${esc(q[1])}</div></div>`;
+function confetti(n){try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas"),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;c.className="confetti";document.body.appendChild(c);const g=c.getContext("2d");g.scale(dpr,dpr);
+  const col=["#ff188e","#ff7cc0","#ffffff","#1a9e7c","#ffd23f"],P=[];for(let i=0;i<n;i++)P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:col[i%col.length]});
+  const t0=Date.now();(function fr(){const t=Date.now()-t0;g.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-t/2800);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()});if(t<2800)requestAnimationFrame(fr);else c.remove()})()}catch(e){}}
+/* milestones */
+const TOV={jj:[1000,3000,7500,15000],climber:[500,2000,4000,7500],situp:[500,1500,3000,6000],burpee:[400,1000,2500,5000],squat:[400,1000,2500,5000],pushup:[200,500,1000,2000],cossack:[100,300,700,1500],spidey:[100,300,700,1500],ninety:[100,300,700,1500],pike:[30,100,200,350]};
+const TIER=[["🥉","Bronze"],["🥈","Silver"],["🥇","Gold"],["👑","Legend"]];
+const GLOB=[{id:"wo",e:"💯",n:"Workouts",u:"workouts",g:[1,10,25,50,100]},{id:"tot",e:"🚀",n:"Total reps",u:"reps",g:[5000,20000,50000,100000]},{id:"sk",e:"📅",n:"Weeks in a row",u:"weeks",g:[4,8,12,26]},{id:"st",e:"🧘‍♀️",n:"Stretching",u:"min",g:[300,1000,2500,5000]}];
+let TV=null;
+function niceN(v){if(v<10)return 10;const e=Math.pow(10,Math.floor(Math.log10(v)));let b=e,d=1e18;[1,1.5,2,2.5,3,4,5,6,7.5,10].forEach(s=>{const x=s*e;if(Math.abs(x-v)<d){d=Math.abs(x-v);b=x}});return b}
+function tiersFor(k){if(TOV[k])return TOV[k];if(!TV){TV={};const add=(w,f)=>w.R.forEach(rd=>rd.forEach(s=>{if(s.k!=="rest"&&typeof s.n==="number")TV[s.k]=(TV[s.k]||0)+s.n*f}));WO.forEach(w=>add(w,2/WO.length));add(WARM,2)}
+  const v=TV[k]||5,t=[4.3,13,26,52].map(f=>niceN(v*f));for(let i=1;i<4;i++)if(t[i]<=t[i-1])t[i]=niceN(t[i-1]*2);return t}
+const dnOf=d=>Math.round(Date.parse(d+"T00:00:00Z")/864e5);
+function troStats(){const t={};let tot=0,wo=0;const wk=new Set();
+  RUNS.forEach(x=>{const w=x.g==="warmup"&&(x.rt||0)<3?OLDWARM:W(x.g);if(x.date)wk.add(Math.floor((dnOf(x.date)+3)/7));if(!w||!w.R)return;if(x.g!=="warmup")wo++;w.R.forEach(rd=>rd.forEach(s=>{if(s.k==="rest"||!M[s.k]||typeof s.n!=="number")return;t[s.k]=(t[s.k]||0)+s.n;tot+=s.n}))});
+  let smin=0;Object.values(E).forEach(e=>{if(e.done&&e.date)wk.add(Math.floor((dnOf(e.date)+3)/7));if(e.k==="stretch"&&e.done&&e.stv==="routine")smin+=e.min||23});
+  const cw=Math.floor((today()+3)/7);let w=wk.has(cw)?cw:cw-1,sk=0;while(wk.has(w)){sk++;w--}
+  return {t,tot,wo,smin,sk}}
+function troAll(){const s=troStats(),L=[];
+  GLOB.forEach(G=>{const v=G.id==="wo"?s.wo:G.id==="tot"?s.tot:G.id==="sk"?s.sk:s.smin;G.g.forEach((goal,i)=>L.push({id:G.id+":"+goal,e:G.e,n:G.n,lvl:i,goal,v,u:G.u,ok:v>=goal}))});
+  Object.keys(s.t).forEach(k=>tiersFor(k).forEach((goal,i)=>L.push({id:"ex:"+k+":"+i,e:TIER[i][0],n:M[k].n+" "+TIER[i][1],k,lvl:i,goal,v:s.t[k],u:"reps",ok:s.t[k]>=goal})));return {L,s}}
+const troKey=()=>"lineup-troph-"+(CUR||"me");
+function troLoad(){let m={};try{m=JSON.parse(localStorage.getItem(troKey())||"{}")}catch(e){}const p=FB&&ATHS[CUR]&&ATHS[CUR].trophies;if(p)m=Object.assign({},p,m);return m}
+function troSave(m){try{localStorage.setItem(troKey(),JSON.stringify(m))}catch(e){}if(FB&&ATHS[CUR]&&(CUR===ME||ISCOACH)){const np=Object.assign({},ATHS[CUR],{trophies:m});ATHS[CUR]=np;try{FB.fs.collection("athletes").doc(CUR).set(np).catch(()=>{})}catch(e){}}}
+function troCheck(){const m=troLoad(),{L}=troAll(),d=ymd(today()),nw=[];let ch=false;
+  if(!m._init){L.forEach(x=>{if(x.ok)m[x.id]=d});m._init=1;troSave(m);return []}
+  L.forEach(x=>{if(x.ok&&!m[x.id]){m[x.id]=d;nw.push(x);ch=true}});if(ch)troSave(m);return nw}
+const fN=n=>Math.round(n).toLocaleString("en-US");
+function troLine(x){return x.id.startsWith("ex:")?`${x.e} <b>${esc(x.n)}</b> · ${fN(x.goal)} reps`:x.id.startsWith("wo:")?`${x.e} <b>${fN(x.goal)} workout${x.goal>1?"s":""}</b>${x.goal===1?" · the first one!":""}`:x.id.startsWith("tot:")?`${x.e} <b>${fN(x.goal)} reps in total</b>`:x.id.startsWith("sk:")?`${x.e} <b>${x.goal} weeks in a row</b>`:`${x.e} <b>${fN(x.goal)} minutes of stretching</b>`}
+const troHtml=nw=>nw.length?`<div class="trn"><div class="trh">🏆 New trophy${nw.length>1?"s":""}!</div>${nw.map(x=>`<div class="tri">${troLine(x)}</div>`).join("")}</div>`:"";
+function troBox(){const {L,s}=troAll(),m=troLoad(),got=L.filter(x=>m[x.id]||x.ok).length;
+  const glob=GLOB.map(G=>{const it=L.filter(x=>x.id.startsWith(G.id+":")),done=it.filter(x=>x.ok),nx=it.find(x=>!x.ok),v=it[0].v;
+    return `<div class="tg${done.length?"":" off"}"><div class="te">${G.e}</div><div class="tn">${G.n}</div><div class="tv">${nx?`${fN(v)} / ${fN(nx.goal)} ${G.u}`:`All done! ${fN(v)} ${G.u}`}</div><div class="tl">${it.map(x=>`<i class="${x.ok?"on":""}"></i>`).join("")}</div></div>`}).join("");
+  const ex=Object.keys(s.t).sort((a,b)=>s.t[b]-s.t[a]).map(k=>{const T=tiersFor(k),v=s.t[k],lv=T.filter(g=>v>=g).length,nx=T[lv];
+    return `<div class="tx"><div class="exn">${esc(M[k].n)}<small>${nx!=null?`${fN(v)} / ${fN(nx)} to ${TIER[lv][1]}`:`Legend! ${fN(v)} reps`}</small></div><div class="tb">${TIER.map((t,i)=>`<span class="${i<lv?"on":""}">${t[0]}</span>`).join("")}</div></div>`}).join("");
+  return `<div class="box"><div class="exh"><h3>Trophies</h3><span class="pill${got?" ok":""}">${got} earned</span></div><div class="tgs">${glob}</div>${ex?`<h3 style="margin-top:16px">Exercises</h3><div class="msg" style="margin-top:0">🥉 about 1 month · 🥈 3 months · 🥇 6 months · 👑 1 year of training</div>${ex}`:`<div class="msg">Finish a workout to start collecting trophies.</div>`}</div>`}
 /* ---------- timed stretching ---------- */
 let AC=null;
 function audioOn(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}}
@@ -595,10 +651,10 @@ function stLoop(){if(!R||!R.st||R.mid)return;$("clock").textContent=fmt(now());i
   if(el)el.textContent=fmt(Math.max(0,left)*1000);if(left<=3&&left<R.lastBeep){const n=Math.min(R.lastBeep,4)-Math.max(left,1);for(let k=0;k<n;k++)setTimeout(()=>beep(false),k*220);R.lastBeep=Math.max(left,1)}if(left<=0)stAdv()}
 function stAdv(){if(R.i+1>=R.steps.length){stFinish();return}R.i++;stReady()}
 function stNext(){audioOn();if(R.ph==="ready"){stGo();return}stAdv()}
-function stFinish(){clearInterval(tick);const ms=Math.round(now());R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);wakeOff();
-  if(R.slotKey){const sl=findSlot(R.slotKey);const e=Object.assign({key:R.slotKey,date:R.slotKey.split("|")[0],k:"stretch"},E[R.slotKey]||{},{done:true,stv:"routine",min:Math.round(ms/60000)});if(sl&&sl.extra)e.extra=true;putE(e)}
+function stFinish(){clearInterval(tick);troCheck();const ms=Math.round(now());R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);wakeOff();
+  if(R.slotKey){const sl=findSlot(R.slotKey);const e=Object.assign({key:R.slotKey,date:R.slotKey.split("|")[0],k:"stretch"},E[R.slotKey]||{},{done:true,stv:"routine",min:Math.round(ms/60000)});if(sl&&sl.extra)e.extra=true;putE(e)}const NT=troCheck();
   $("rnd").textContent="Finished";$("stp").textContent="";$("nx").textContent="";$("cur").className="";
-  $("cur").innerHTML=`<div class="res"><div class="w">Stretching</div><div class="t">${fmt(ms)}</div><div class="m1">Done. Well stretched.</div><div class="m2">${R.slotKey?"Ticked off in your plan.":"Tip: start it from the plan and it gets ticked off by itself."}</div></div><p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p>`}
+  $("cur").innerHTML=`${qHtml(qPick(QSTRETCH,"st"))}<div class="res"><div class="w">Stretching</div><div class="t">${fmt(ms)}</div><div class="m1">Done. Well stretched.</div><div class="m2">${R.slotKey?"Ticked off in your plan.":"Tip: start it from the plan and it gets ticked off by itself."}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p>`;confetti(NT.length?220:70)}
 function startRun(ids,slotKey){R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
 function beginWo(){const w=W(R.q[R.qi]),steps=[];w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
   Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");showReady();clearInterval(tick);tick=setInterval(loop,100)}
@@ -619,16 +675,18 @@ function step(){const s=R.steps[R.i],w=R.w;
   const nx=R.steps[R.i+1];$("nx").innerHTML=nx?`Next: <b>${lbl(nx)}</b>${nx.ri!==s.ri?" · round "+(nx.ri+1):""}`:"Last move. Give it everything!";
   $("go").textContent=nx?"NEXT":"DONE"}
 function next(){if(!R||R.mid)return;if(R.st){stNext();return}if(R.ready){startNow();return}if(R.inRest){R.inRest=false;R.t0=Date.now()}R.i++;if(R.i>=R.steps.length)finishWo();else step()}
-function finishWo(){clearInterval(tick);const ms=Math.round(now()),w=R.w,prev=best(w.id);
-  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:w.id,ms,date:ymd(today()),ts:Date.now(),rt:3};putRun(x);R.res.push({w,ms,prev});
+function finishWo(){clearInterval(tick);troCheck();const ms=Math.round(now()),w=R.w,prev=best(w.id);let othB=null;try{if(FB&&BOARD&&BOARD[w.id])Object.entries(BOARD[w.id]).forEach(([u,v])=>{if(u!==CUR&&(othB==null||v.ms<othB.ms))othB={u,ms:v.ms}})}catch(e){}
+  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:w.id,ms,date:ymd(today()),ts:Date.now(),rt:3};putRun(x);R.res.push({w,ms,prev});const NT=troCheck();
   R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);
   const more=R.qi+1<R.q.length;
   if(more){const nw=W(R.q[R.qi+1]);$("rnd").textContent="Warm-up done";$("stp").textContent="";
-    $("cur").className="cur mid";$("cur").innerHTML=`<p>Warm-up done in <b>${fmt(ms)}</b>${prev!=null&&ms<prev?" · new best":""}</p><p>Up next</p><h2>${esc(nw.n)}</h2><p>${nw.R.length} ${nw.R.length>1?"rounds":"round"} · ${reps(nw)} reps · best ${fmt(best(nw.id))}</p><p style="margin-top:14px"><button class="bigbtn" id="nxw">Start ${esc(nw.n)}</button></p><p><button class="back" id="endrun">Stop here</button></p>`;$("nx").textContent="Catch your breath. The clock starts when you tap Start.";return}
+    $("cur").className="cur mid";$("cur").innerHTML=`${qHtml(qPick(QWARM,"warm"))}${troHtml(NT)}<p>Warm-up done in <b>${fmt(ms)}</b>${prev!=null&&ms<prev?" · new best":""}</p><p>Up next</p><h2>${esc(nw.n)}</h2><p>${nw.R.length} ${nw.R.length>1?"rounds":"round"} · ${reps(nw)} reps · best ${fmt(best(nw.id))}</p><p style="margin-top:14px"><button class="bigbtn" id="nxw">Start ${esc(nw.n)}</button></p><p><button class="back" id="endrun">Stop here</button></p>`;$("nx").textContent="Catch your breath. The clock starts when you tap Start.";if(NT.length)confetti(160);return}
   if(R.slotKey){const sl=findSlot(R.slotKey);const e=Object.assign({},E[R.slotKey]||{key:R.slotKey,date:R.slotKey.split("|")[0],k:"str"},{done:true,ms,wo:sl?sl.wo:w.id});if(sl&&sl.extra)e.extra=true;putE(e)}
   let m1,m2;if(prev==null){m1="First time on the board.";m2="This is the time to beat next round."}else if(ms<prev){m1="New best time!";m2=fmt(prev-ms)+" faster than your old best ("+fmt(prev)+")."}else{m1="Done. Strong.";m2=fmt(ms-prev)+" over your best ("+fmt(prev)+"). Next time."}
   $("rnd").textContent="Finished";$("stp").textContent="";wakeOff();$("cur").className="";
-  $("cur").innerHTML=`<div class="res"><div class="w">${esc(w.n)}</div><div class="t">${fmt(ms)}</div><div class="m1">${m1}</div><div class="m2">${m2}</div></div><p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p><p class="msg">Stretching is next on the plan.</p>`;$("nx").textContent=""}
+  const thr=othB&&ms<othB.ms&&(prev==null||othB.ms<prev)?esc((ATHS[othB.u]&&ATHS[othB.u].name)||"the leader"):null;
+  const q=sitQuote({w:w.n,throne:thr,pb:prev!=null&&ms<prev?fmt(prev-ms):null,first:prev==null});
+  $("cur").innerHTML=`${qHtml(q)}<div class="res"><div class="w">${esc(w.n)}</div><div class="t">${fmt(ms)}</div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p><p class="msg">Stretching is next on the plan.</p>`;$("nx").textContent="";confetti(NT.length?220:90)}
 function endRun(){clearInterval(tick);wakeOff();R=null;if(FB&&ME)setTimeout(checkThrones,2500);$("run").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("paused");$("pause").textContent="Pause";render()}
 
 /* ---------- events ---------- */
@@ -698,7 +756,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.26",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.27",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
