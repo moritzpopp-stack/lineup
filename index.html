@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.28 · 14 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.29 · 14 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -632,8 +632,19 @@ function troBox(){const {L,s}=troAll(),m=troLoad(),got=L.filter(x=>m[x.id]||x.ok
   return `<div class="box"><div class="exh"><h3>Trophies</h3><span class="pill${got?" ok":""}">${got} earned</span></div><div class="tgs">${glob}</div>${ex?`<h3 style="margin-top:16px">Exercises</h3><div class="msg" style="margin-top:0">Bronze about 1 month · Silver 3 months · Gold 6 months · Legend 1 year of training</div>${ex}`:`<div class="msg">Finish a workout to start collecting trophies.</div>`}</div>`}
 /* ---------- timed stretching ---------- */
 let AC=null;
-function audioOn(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}}
-function beep(long,hi){buzz(long?300:90);try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=long?0.45:0.16;o.type="sine";o.frequency.value=long||hi?1175:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+function wavURI(f,d){const sr=22050,n=Math.floor(sr*d),b=new ArrayBuffer(44+n*2),v=new DataView(b),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/0.01,(d-t)/0.04);v.setInt16(44+i*2,Math.sin(2*Math.PI*f*t)*0.6*Math.max(0,env)*32767,true)}
+  let s="";const u=new Uint8Array(b);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return "data:audio/wav;base64,"+btoa(s)}
+let HA=null;
+function audioOn(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC){if(AC.state!=="running")AC.resume();const sb=AC.createBufferSource();sb.buffer=AC.createBuffer(1,1,22050);sb.connect(AC.destination);sb.start(0)}}catch(e){}
+  try{if(!HA){HA={hi:new Audio(wavURI(1175,0.16)),lo:new Audio(wavURI(880,0.16)),lg:new Audio(wavURI(1175,0.45))};Object.values(HA).forEach(a=>{a.preload="auto"})}
+    Object.values(HA).forEach(a=>{if(a._ok)return;a.muted=true;const pr=a.play();if(pr&&pr.then)pr.then(()=>{a.pause();a.currentTime=0;a.muted=false;a._ok=1}).catch(()=>{a.muted=false});else{a.pause();a.muted=false}})}catch(e){}}
+function beep(long,hi){buzz(long?300:90);
+  try{if(AC&&AC.state==="running"){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,d=long?0.45:0.16;o.type="sine";o.frequency.value=long||hi?1175:880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);return}
+    if(AC&&AC.state!=="closed")AC.resume()}catch(e){}
+  try{if(HA){const a=long?HA.lg:hi?HA.hi:HA.lo;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
 function startStretch(slotKey){audioOn();const steps=[];STRETCH.forEach((x,ei)=>x.s.forEach(([lab,sec],si)=>steps.push({ei,lab,sec,si,ns:x.s.length})));
   R={st:true,slotKey,steps,i:0,acc:0,t0:Date.now(),paused:false,pausedAt:0,mid:false};wakeOn();$("run").classList.remove("hide");document.body.style.overflow="hidden";$("ctl").classList.remove("hide");stReady();clearInterval(tick);tick=setInterval(stLoop,100)}
 const SREADY=10;
@@ -751,13 +762,13 @@ document.addEventListener("input",e=>{if(e.target.id==="delw"){const g=$("delgo"
 document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e);if(e.target.id==="pform")saveProfile(e)});
 document.addEventListener("change",e=>{if(e.target.id==="ath"){switchTo(e.target.value);return}if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-$("pause").onclick=()=>{if(!R)return;if(R.st&&!R.mid){if(R.paused){R.phEnd+=Date.now()-R.pausedAt;R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);return}if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
+$("pause").onclick=()=>{if(!R)return;if(R.st)audioOn();if(R.st&&!R.mid){if(R.paused){R.phEnd+=Date.now()-R.pausedAt;R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);return}if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.28",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.29",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
