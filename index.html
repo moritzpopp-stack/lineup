@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.36 · 20 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.37 · 20 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -279,7 +279,7 @@ const M={
  frog:{n:"Burpee Frog Jumps",d:"A burpee, then jump forward as far as you can from the squat. 20 m out, 20 m back.",a:DOWN,b:{h:[76,28],n:[70,36],hp:[52,52],k1:[64,60],f1:[52,74],k2:[63,61],f2:[51,75],e1:[82,36],w1:[94,30],e2:[81,37],w2:[93,31]}},
  pike:{n:"Pike Pushups",d:"Pushup with your hips high (upside-down V). Lower your head between your hands toward the floor and press back up. Mostly shoulders.",a:{h:[84,74],n:[78,66],hp:[56,44],k1:[44,66],f1:[32,90],k2:[45,67],f2:[33,90],e1:[80,78],w1:[82,90],e2:[81,78],w2:[83,90]},b:{h:[82,86],n:[76,80],hp:[56,48],k1:[44,68],f1:[32,90],k2:[45,69],f2:[33,90],e1:[68,76],w1:[82,90],e2:[69,76],w2:[83,90]}},
  highknee:{n:"Skipping Jumps",d:"Run on the spot with high knees.",a:STAND,b:P(STAND,{k1:[74,54],f1:[72,72],e1:[66,40],w1:[72,32],e2:[54,40],w2:[50,50]})},
- sprawl:{n:"Sprawls",d:"Like a burpee: drop to a plank, lower your hips briefly, back up to standing. No jump.",a:STAND,b:P(DOWN,{hp:[50,88],k1:[34,89],k2:[34,89]})},
+ sprawl:{n:"Sprawls",d:"Start in a high plank, arms straight. Jump your feet forward to your hands, then explode into a jump with your arms up. Land softly, put your hands down and jump your feet back into the high plank.",l:["High plank","Jump"],a:PLANK,b:{h:[60,10],n:[60,20],hp:[60,46],k1:[57,62],f1:[60,78],k2:[63,62],f2:[61,78],e1:[52,10],w1:[50,0],e2:[68,10],w2:[70,0]}},
  wristrock:{n:"Wrist & Toe Rocks",d:"On all fours, hands under the shoulders, fingers spread, toes tucked under. Slowly rock your shoulders forward over your hands, then rock back towards your heels. Keep the palms flat on the floor. Warms the wrists and stretches the toes and soles.",l:["Rock back","Shoulders past hands"],a:{h:[61,63],n:[53,65],hp:[32,76],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[62,78],w1:[70,90],e2:[63,78],w2:[71,90]},b:{h:[93,56],n:[85,61],hp:[54,63],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[78,76],w1:[70,90],e2:[79,76],w2:[71,90]}},
 skatershuffle:{n:"Skater Shuffle",d:"Skater on the left leg: the right leg crosses behind, slight forward lean. Step the right foot to the middle, bring the left foot next to it, then skater on the right leg. Back through the middle and skater left. One skater = one rep. Controlled, soft knees, no jumping.",l:["Skater left","Skater right"],a:{h:[38,30],n:[42,40],hp:[48,62],k1:[40,74],f1:[38,90],k2:[42,82],f2:[24,90],e1:[56,48],w1:[64,56],e2:[34,50],w2:[30,60]},b:{h:[82,30],n:[78,40],hp:[72,62],k1:[80,74],f1:[82,90],k2:[78,82],f2:[96,90],e1:[64,48],w1:[56,56],e2:[86,50],w2:[90,60]}},
 cossack:{n:"Cossack Squat",d:"Wide stance. Sit deep to one side, the other leg stays straight, toes up. Hold briefly, alternate sides.",l:["Wide stance","Deep to one side"],a:{h:[60,16],n:[60,26],hp:[60,54],k1:[70,72],f1:[80,90],k2:[50,72],f2:[40,90],e1:[68,36],w1:[62,42],e2:[52,36],w2:[58,42]},b:{h:[48,38],n:[47,48],hp:[42,74],k1:[30,70],f1:[34,90],k2:[68,81],f2:[96,88],e1:[54,58],w1:[50,62],e2:[42,58],w2:[46,62]}},
@@ -775,7 +775,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.36",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.37",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
