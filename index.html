@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.38 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.39 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -312,7 +312,7 @@ const WO=[
  {id:"venus",n:"Uluwatu",loc:"Bali",R:r([1,2,3,4],()=>[S(50,"pushup"),S(20,"situp"),S(50,"squat")])}
 ];
 const reps=w=>w.R.flat().reduce((s,x)=>s+(x.k!=="rest"&&typeof x.n==="number"?x.n:0),0);
-const PTS={burpee:3,jump:2,pushup:2,pike:2,sprawl:2,divepush:2,lunge:1.5,standup:1.5,squatlunge:1.5,kneekick:1.5,squat:1,situp:1,leglever:1,climber:.5,jj:.5,highknee:.5,windmill:.5,kneeelbow:.5,lungewalk:20,frog:30};
+const PTS={burpee:3,jump:2,pushup:2,pike:2,sprawl:2,divepush:2,lunge:1.5,standup:1.5,squatlunge:1.5,kneekick:1.5,squat:1,situp:1,leglever:1,climber:.5,jj:.5,highknee:.5,windmill:.5,kneeelbow:.5,lungewalk:20,frog:5};
 const score=w=>Math.round(w.R.flat().reduce((s,x)=>s+(x.k==="rest"?0:(typeof x.n==="number"?x.n:1)*(PTS[x.k]||1)),0));
 WO.sort((a,b)=>score(a)-score(b));
 const WARM={id:"warmup",n:"Warm-up",loc:"Before every strength session",wu:1,R:[[S(50,"highknee"),S(50,"jj"),S(10,"squatlunge"),S(20,"skatershuffle"),S(10,"windmill"),S(10,"kneekick","left"),S(10,"kneekick","right"),S(10,"sprawl"),S(20,"kneeelbow"),S(12,"spidey"),S(10,"wristrock"),S(10,"divepush"),S(12,"ninety")]]};
@@ -480,7 +480,7 @@ function renderWos(){
     <p><button class="bigbtn" data-solo="${w.id}">Start</button></p>
     ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":w.id==="kentauros"?"Measured with the old 20 m version before 31 Dec 2026.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
     return}
-  $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5. Jeffreys Bay is estimated.</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
+  $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5. A burpee frog jump counts 5 (burpee + jump).</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
   <h2 class="sech">The moves</h2><div class="mv">${Object.values(M).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><p class="msg" style="margin:-4px 0 10px">The Lineup routine: 18 stretches, about 25 minutes. Tap start once, it runs by itself with beeps.</p><p><button class="bigbtn" data-strun="0">Start stretching</button></p><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
 }
 
@@ -775,7 +775,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.38",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.39",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
