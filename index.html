@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.41 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.42 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -224,6 +224,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .cur .frames{max-width:500px;margin:10px auto 0}
 .cur.ready{text-align:center}.cur.ready .n{color:var(--ink);font-size:clamp(90px,26vw,150px)}.cur.ready .rdy{margin:0;font-weight:700;color:var(--acc)}.cur.ready h2{margin-top:6px}
 .stimg{background:#fff;border-radius:12px;margin:8px 0;display:flex;justify-content:center}.stimg .sw{position:relative;width:100%;max-width:320px}.stimg img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.stimg .i2{position:absolute;top:0;left:0;opacity:0;animation:stfade 5s ease-in-out infinite}@keyframes stfade{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
+.rdel{background:none;border:0;font-size:15px;min-height:32px;padding:0 4px;color:var(--mut)}.rdel.arm{color:#fff;background:#d92d20;border-radius:8px;font-size:12px;font-weight:700;padding:0 8px}
 .skipwu{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;text-decoration:underline;min-height:40px}.skipwu.hide{display:none}
 .cur.stgo{text-align:center}.cur.stgo .n{font-size:clamp(80px,24vw,140px)}.cur.stend{text-align:center;padding:30px 16px}.cur.stend .rdy{font-weight:800;color:var(--acc);font-size:22px;margin:0}
 .cur.rest{background:var(--soft);text-align:center}.cur.rest .n{color:var(--ink)}
@@ -368,6 +369,8 @@ const dbSet=(c,id,o)=>{if(!db)return;try{const r=db.collection(c).doc(id).set(cl
 const dbDel=(c,id)=>{if(!db)return;try{const r=db.collection(c).doc(id).delete();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
 function putE(e){e=clean(e);e.ts=e.ts||Date.now();e.upd=Date.now();E[e.key]=e;saveLocal();dbSet("entries",did(e.key),e)}
 function delE(k){delete E[k];saveLocal();dbDel("entries",did(k))}
+function delRun(id){const x=RUNS.find(r=>r.id===id);if(!x)return;RUNS=RUNS.filter(r=>r.id!==id);saveLocal();dbSet("runs",id,{id,g:x.g,del:true,ts:x.ts||Date.now(),delAt:Date.now()});BOARDT=0;BOARD=null;render()}
+const canDel=()=>!FB||ISCOACH||CUR===ME;
 function putRun(x){x=clean(x);RUNS.push(x);saveLocal();dbSet("runs",x.id,x)}
 const best=g=>RUNS.filter(x=>x.g===g).reduce((m,x)=>m===null||x.ms<m?x.ms:m,null);
 const fmt=ms=>{if(ms==null)return"–";const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=String(t%60).padStart(2,"0");return h?h+":"+String(m).padStart(2,"0")+":"+s:m+":"+s};
@@ -479,7 +482,7 @@ function renderWos(){
     <div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}${w.big?" · big wave day":""}</div>
     <div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
     <p><button class="bigbtn" data-solo="${w.id}">Start</button></p>
-    ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":w.id==="kentauros"?"Measured with an older version of Jeffreys Bay.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
+    ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th>${canDel()?"<th></th>":""}</tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td>${canDel()?`<td class="n"><button class="rdel" data-rdel="${esc(x.id)}" aria-label="Delete time">🗑</button></td>`:""}</tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":w.id==="kentauros"?"Measured with an older version of Jeffreys Bay.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
     return}
   $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5.</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
   <h2 class="sech">The moves</h2><div class="mv">${Object.values(M).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><p class="msg" style="margin:-4px 0 10px">The Lineup routine: 18 stretches, about 25 minutes. Tap start once, it runs by itself with beeps.</p><p><button class="bigbtn" data-strun="0">Start stretching</button></p><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
@@ -752,6 +755,7 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.sw){switchTo(d.sw);setTab("plan")}
   else if(b.id==="invs")saveInvite();
   else if(b.id==="icr")createInvite();
+  else if(d.rdel){if(b.dataset.arm){delRun(d.rdel)}else{b.dataset.arm="1";b.textContent="Delete?";b.classList.add("arm");setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="🗑";b.classList.remove("arm")}},3500)}}
   else if(d.exm){EXM=d.exm;renderStats()}
   else if(d.adel)delSheet(d.adel);
   else if(b.id==="pdelme"){$("prof").classList.add("hide");delSheet(ME)}
@@ -777,7 +781,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.41",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.42",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
@@ -798,8 +802,8 @@ function attach(d){
     if(firstE&&!(snap.metadata&&snap.metadata.fromCache)){firstE=false;for(const k in E){if(!srv[k]||(E[k].upd||0)>(srv[k].upd||0)){dbSet("entries",did(k),E[k]);srv[k]=E[k]}}}
     E=srv;saveLocal();syncMsg();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
   UNSUB.push(db.collection("runs").onSnapshot(snap=>{if(!okSnap(snap))return;
-    const srv=snap.docs.map(x=>Object.assign({},x.data())).filter(x=>x&&x.id);
-    if(firstR&&!(snap.metadata&&snap.metadata.fromCache)){firstR=false;const ids=new Set(srv.map(x=>x.id));for(const x of RUNS)if(!ids.has(x.id)){dbSet("runs",x.id,x);srv.push(x)}}
+    const all=snap.docs.map(x=>Object.assign({},x.data())).filter(x=>x&&x.id),srv=all.filter(x=>!x.del);
+    if(firstR&&!(snap.metadata&&snap.metadata.fromCache)){firstR=false;const ids=new Set(all.map(x=>x.id));for(const x of RUNS)if(!ids.has(x.id)){dbSet("runs",x.id,x);srv.push(x)}}
     RUNS=srv.sort((a,b)=>a.ts-b.ts);saveLocal();if(!R&&$("ov").classList.contains("hide"))render()},()=>syncMsg("error")));
 }
 function detach(){for(const u of UNSUB){try{u()}catch(e){}}UNSUB=[];db=null}
