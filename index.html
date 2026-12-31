@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.37 · 20 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.38 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -276,7 +276,7 @@ const M={
  leglever:{n:"Straight Leg Levers",d:"On your back, raise straight legs to vertical and lower them slowly without touching the floor.",a:BACK,b:P(BACK,{k1:[62,70],f1:[64,52],k2:[63,71],f2:[65,53]})},
  standup:{n:"Standups",d:"From lying on your back, stand up without using your hands, then lie back down.",a:BACK,b:STAND},
  lungewalk:{n:"Lunge Walk",d:"Walking lunges: 20 m out, 20 m back.",a:STAND,b:LUNGE},
- frog:{n:"Burpee Frog Jumps",d:"A burpee, then jump forward as far as you can from the squat. 20 m out, 20 m back.",a:DOWN,b:{h:[76,28],n:[70,36],hp:[52,52],k1:[64,60],f1:[52,74],k2:[63,61],f2:[51,75],e1:[82,36],w1:[94,30],e2:[81,37],w2:[93,31]}},
+ frog:{n:"Burpee Frog Jumps",d:"A burpee, then one frog jump forward from the squat. Turn around and do the next one back the other way. Each burpee + frog jump counts as one.",a:DOWN,b:{h:[76,28],n:[70,36],hp:[52,52],k1:[64,60],f1:[52,74],k2:[63,61],f2:[51,75],e1:[82,36],w1:[94,30],e2:[81,37],w2:[93,31]}},
  pike:{n:"Pike Pushups",d:"Pushup with your hips high (upside-down V). Lower your head between your hands toward the floor and press back up. Mostly shoulders.",a:{h:[84,74],n:[78,66],hp:[56,44],k1:[44,66],f1:[32,90],k2:[45,67],f2:[33,90],e1:[80,78],w1:[82,90],e2:[81,78],w2:[83,90]},b:{h:[82,86],n:[76,80],hp:[56,48],k1:[44,68],f1:[32,90],k2:[45,69],f2:[33,90],e1:[68,76],w1:[82,90],e2:[69,76],w2:[83,90]}},
  highknee:{n:"Skipping Jumps",d:"Run on the spot with high knees.",a:STAND,b:P(STAND,{k1:[74,54],f1:[72,72],e1:[66,40],w1:[72,32],e2:[54,40],w2:[50,50]})},
  sprawl:{n:"Sprawls",d:"Start in a high plank, arms straight. Jump your feet forward to your hands, then explode into a jump with your arms up. Land softly, put your hands down and jump your feet back into the high plank.",l:["High plank","Jump"],a:PLANK,b:{h:[60,10],n:[60,20],hp:[60,46],k1:[57,62],f1:[60,78],k2:[63,62],f2:[61,78],e1:[52,10],w1:[50,0],e2:[68,10],w2:[70,0]}},
@@ -301,7 +301,7 @@ const WO=[
  {id:"gaia",n:"Jaws",loc:"Maui",big:1,R:r([1,2,3,4,5,6,7,8,9,10],()=>[S(40,"jj"),S(30,"jump"),S(20,"climber"),S(10,"standup")])},
  {id:"helios",n:"Nazaré",loc:"Portugal",big:1,R:[[S(100,"burpee"),S(125,"lunge"),S(150,"climber"),S(125,"situp"),S(150,"climber"),S(125,"lunge"),S(100,"burpee")]]},
  {id:"hyperion",n:"Mundaka",loc:"Basque Country",R:r([1,2,3,4,5],(x,i)=>[S(5,"pike"),S(25,"squat"),S(5,"pike"),S(25,"jump")].concat(i<4?[REST(60)]:[]))},
- {id:"kentauros",n:"Jeffreys Bay",loc:"South Africa",eq:"needs a 20 m stretch",R:r([1,2,3,4,5,6],()=>[S("2×20 m","lungewalk"),S(10,"jump"),S("2×20 m","frog"),S(10,"jump")])},
+ {id:"kentauros",n:"Jeffreys Bay",loc:"South Africa",R:r([1,2,3,4,5,6],()=>[S(20,"lunge"),S(10,"jump"),S(20,"frog"),S(10,"jump")])},
  {id:"metis",n:"Raglan",loc:"New Zealand",R:r([10,25,10],n=>[S(n,"burpee"),S(n,"climber"),S(n,"jump")])},
  {id:"morpheus",n:"Hossegor",loc:"France",R:r([[5,10,20],[7,15,30],[10,20,40],[7,15,30],[5,10,20]],a=>[S(a[0],"pushup"),S(a[1],"lunge"),S(a[2],"jj")])},
  {id:"nemesis",n:"Supertubos",loc:"Portugal",R:r([50,40,30,20,10],n=>[S(n,"situp"),S(60-n,"climber")])},
@@ -478,7 +478,7 @@ function renderWos(){
     <div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}${w.big?" · big wave day":""}</div>
     <div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
     <p><button class="bigbtn" data-solo="${w.id}">Start</button></p>
-    ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
+    ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th></tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td></tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":w.id==="kentauros"?"Measured with the old 20 m version before 31 Dec 2026.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
     return}
   $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5. Jeffreys Bay is estimated.</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
   <h2 class="sech">The moves</h2><div class="mv">${Object.values(M).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><p class="msg" style="margin:-4px 0 10px">The Lineup routine: 18 stretches, about 25 minutes. Tap start once, it runs by itself with beeps.</p><p><button class="bigbtn" data-strun="0">Start stretching</button></p><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
@@ -581,7 +581,7 @@ async function wakeOn(){try{if(navigator.wakeLock&&!WL&&document.visibilityState
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;if(R&&!R.mid)wakeOn();else if(!R&&FB&&ME)checkThrones()});
 const hasRest=g=>{const w=W(g);return !!(w&&w.R.flat().some(x=>x.k==="rest"))};
-const oldT=x=>(hasRest(x.g)&&!x.rt)||(x.g==="warmup"&&(x.rt||0)<3);
+const oldT=x=>(hasRest(x.g)&&!x.rt)||(x.g==="warmup"&&(x.rt||0)<3)||(x.g==="kentauros"&&(x.date||"")<"2026-12-31");
 /* ---------- rewards: quotes, confetti, trophies ---------- */
 const QUOTES=[["🌊","Paddled out, didn't wipe out. Nice!"],["🏄‍♀️","That was a clean barrel. Workout done."],["🦈","Even the sharks are impressed."],["🔥","Your muscles are sending you angry emails. Ignore them."],["🐢","Slow and steady? Nope. Fast and steady."],["💪","Strong arms = more waves. Science."],["🌴","Done. You've earned a coconut."],["🧃","Hydrate like a sea sponge."],["😎","Locals only. And you're one of them."],["🐙","Eight arms couldn't have done it better."],
 ["🌊","Another set, another swell."],["🏄‍♀️","Pop-up power: unlocked."],["🐬","Dolphins would high-five you right now. If they had hands."],["🥥","Hard outside, sweet inside. Like a coconut. Like you."],["🧂","Salty? No. Sweaty? Very."],["🌞","Sun's out, quads out."],["🦀","Crabs walk sideways. You walk forward. Progress!"],["🐡","You puffed. You pushed. You finished."],["🧜‍♀️","Mermaid strength confirmed."],["🌈","After the burn comes the glow."],
@@ -775,7 +775,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.37",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.38",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
