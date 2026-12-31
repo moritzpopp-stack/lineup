@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.40 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.41 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -224,6 +224,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .cur .frames{max-width:500px;margin:10px auto 0}
 .cur.ready{text-align:center}.cur.ready .n{color:var(--ink);font-size:clamp(90px,26vw,150px)}.cur.ready .rdy{margin:0;font-weight:700;color:var(--acc)}.cur.ready h2{margin-top:6px}
 .stimg{background:#fff;border-radius:12px;margin:8px 0;display:flex;justify-content:center}.stimg .sw{position:relative;width:100%;max-width:320px}.stimg img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.stimg .i2{position:absolute;top:0;left:0;opacity:0;animation:stfade 5s ease-in-out infinite}@keyframes stfade{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
+.skipwu{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;text-decoration:underline;min-height:40px}.skipwu.hide{display:none}
 .cur.stgo{text-align:center}.cur.stgo .n{font-size:clamp(80px,24vw,140px)}.cur.stend{text-align:center;padding:30px 16px}.cur.stend .rdy{font-weight:800;color:var(--acc);font-size:22px;margin:0}
 .cur.rest{background:var(--soft);text-align:center}.cur.rest .n{color:var(--ink)}
 .cur.mid{text-align:center}.cur.mid h2{margin:8px 0}
@@ -241,7 +242,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
   <div class="rbar"><div class="in"><div class="clock" id="clock">0:00</div><div class="ri"><b id="rnd"></b><span id="stp"></span></div></div></div>
   <div class="pg"><i id="pbar"></i></div>
   <div class="rb"><div id="cur"></div><div class="nx" id="nx"></div>
-  <div class="ctl" id="ctl"><button class="sm" id="quit">Quit</button><button class="sm" id="pause">Pause</button><button class="go" id="go">NEXT</button></div></div>
+  <div class="ctl" id="ctl"><button class="sm" id="quit">Quit</button><button class="sm" id="pause">Pause</button><button class="go" id="go">NEXT</button></div><button class="skipwu hide" id="skipwu">Skip warm-up ›</button></div>
 </section>
 
 <script>
@@ -675,7 +676,7 @@ function stFinish(){clearInterval(tick);troCheck();const ms=Math.round(now());R.
   $("rnd").textContent="Finished";$("stp").textContent="";$("nx").textContent="";$("cur").className="";
   $("cur").innerHTML=`${qHtml(qPick(QSTRETCH,"st"))}<div class="res"><div class="w">Stretching</div><div class="t">${fmt(ms)}</div><div class="m1">Done. Well stretched.</div><div class="m2">${R.slotKey?"Ticked off in your plan.":"Tip: start it from the plan and it gets ticked off by itself."}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p>`;confetti(NT.length?220:70)}
 function startRun(ids,slotKey){R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
-function beginWo(){const w=W(R.q[R.qi]),steps=[];w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
+function beginWo(){const w=W(R.q[R.qi]),steps=[];$("skipwu").classList.toggle("hide",!(w.wu&&R.q.length>R.qi+1));w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
   Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");showReady();clearInterval(tick);tick=setInterval(loop,100)}
 function showReady(){const w=R.w,s=R.steps[0],m=M[s.k];
   $("rnd").textContent=w.wu?"Warm-up":`Round 1/${w.R.length}`;$("stp").textContent=(w.wu?"":esc(w.n)+" · ")+"Get ready";$("pbar").style.width="0%";$("clock").textContent="0:00";
@@ -694,7 +695,7 @@ function step(){const s=R.steps[R.i],w=R.w;
   const nx=R.steps[R.i+1];$("nx").innerHTML=nx?`Next: <b>${lbl(nx)}</b>${nx.ri!==s.ri?" · round "+(nx.ri+1):""}`:"Last move. Give it everything!";
   $("go").textContent=nx?"NEXT":"DONE"}
 function next(){if(!R||R.mid)return;if(R.st){stNext();return}if(R.ready){startNow();return}if(R.inRest){R.inRest=false;R.t0=Date.now()}R.i++;if(R.i>=R.steps.length)finishWo();else step()}
-function finishWo(){clearInterval(tick);troCheck();const ms=Math.round(now()),w=R.w,prev=best(w.id);let othB=null;try{if(FB&&BOARD&&BOARD[w.id])Object.entries(BOARD[w.id]).forEach(([u,v])=>{if(u!==CUR&&(othB==null||v.ms<othB.ms))othB={u,ms:v.ms}})}catch(e){}
+function finishWo(){$("skipwu").classList.add("hide");clearInterval(tick);troCheck();const ms=Math.round(now()),w=R.w,prev=best(w.id);let othB=null;try{if(FB&&BOARD&&BOARD[w.id])Object.entries(BOARD[w.id]).forEach(([u,v])=>{if(u!==CUR&&(othB==null||v.ms<othB.ms))othB={u,ms:v.ms}})}catch(e){}
   const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:w.id,ms,date:ymd(today()),ts:Date.now(),rt:3,wu:3};putRun(x);R.res.push({w,ms,prev});const NT=troCheck();
   R.mid=true;$("ctl").classList.add("hide");$("pbar").style.width="100%";$("clock").textContent=fmt(ms);
   const more=R.qi+1<R.q.length;
@@ -769,13 +770,14 @@ document.addEventListener("input",e=>{if(e.target.id==="delw"){const g=$("delgo"
 document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e);if(e.target.id==="pform")saveProfile(e)});
 document.addEventListener("change",e=>{if(e.target.id==="ath"){switchTo(e.target.value);return}if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+$("skipwu").onclick=()=>{if(!R||R.st||!R.w||!R.w.wu||R.q.length<=R.qi+1)return;clearInterval(tick);R.qi++;R.paused=false;$("pause").textContent="Pause";document.body.classList.remove("paused");beginWo()};
 $("pause").onclick=()=>{if(!R)return;if(R.st)audioOn();if(R.st&&!R.mid){if(R.paused){R.phEnd+=Date.now()-R.pausedAt;R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);return}if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.40",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.41",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
