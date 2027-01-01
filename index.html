@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.42 · 31 Dec 2026<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.43 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -225,6 +225,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .cur.ready{text-align:center}.cur.ready .n{color:var(--ink);font-size:clamp(90px,26vw,150px)}.cur.ready .rdy{margin:0;font-weight:700;color:var(--acc)}.cur.ready h2{margin-top:6px}
 .stimg{background:#fff;border-radius:12px;margin:8px 0;display:flex;justify-content:center}.stimg .sw{position:relative;width:100%;max-width:320px}.stimg img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.stimg .i2{position:absolute;top:0;left:0;opacity:0;animation:stfade 5s ease-in-out infinite}@keyframes stfade{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
 .rdel{background:none;border:0;font-size:15px;min-height:32px;padding:0 4px;color:var(--mut)}.rdel.arm{color:#fff;background:#d92d20;border-radius:8px;font-size:12px;font-weight:700;padding:0 8px}
+.silbtn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;padding:10px 12px;margin:0 0 12px}.silbtn small{flex-basis:100%;font-weight:400;font-size:12px;color:var(--mut);margin-left:46px;margin-top:-6px}.silbtn .sw2{width:36px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none}.silbtn .sw2 i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}.silbtn.on{border-color:var(--acc)}.silbtn.on .sw2{background:var(--acc)}.silbtn.on .sw2 i{left:17px}
 .skipwu{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;text-decoration:underline;min-height:40px}.skipwu.hide{display:none}
 .cur.stgo{text-align:center}.cur.stgo .n{font-size:clamp(80px,24vw,140px)}.cur.stend{text-align:center;padding:30px 16px}.cur.stend .rdy{font-weight:800;color:var(--acc);font-size:22px;margin:0}
 .cur.rest{background:var(--soft);text-align:center}.cur.rest .n{color:var(--ink)}
@@ -282,7 +283,12 @@ const M={
  pike:{n:"Pike Pushups",d:"Pushup with your hips high (upside-down V). Lower your head between your hands toward the floor and press back up. Mostly shoulders.",a:{h:[84,74],n:[78,66],hp:[56,44],k1:[44,66],f1:[32,90],k2:[45,67],f2:[33,90],e1:[80,78],w1:[82,90],e2:[81,78],w2:[83,90]},b:{h:[82,86],n:[76,80],hp:[56,48],k1:[44,68],f1:[32,90],k2:[45,69],f2:[33,90],e1:[68,76],w1:[82,90],e2:[69,76],w2:[83,90]}},
  highknee:{n:"Skipping Jumps",d:"Run on the spot with high knees.",a:STAND,b:P(STAND,{k1:[74,54],f1:[72,72],e1:[66,40],w1:[72,32],e2:[54,40],w2:[50,50]})},
  sprawl:{n:"Sprawls",d:"Start in a high plank, arms straight. Jump your feet forward to your hands, then explode into a jump with your arms up. Land softly, put your hands down and jump your feet back into the high plank.",l:["High plank","Jump"],a:PLANK,b:{h:[60,10],n:[60,20],hp:[60,46],k1:[57,62],f1:[60,78],k2:[63,62],f2:[61,78],e1:[52,10],w1:[50,0],e2:[68,10],w2:[70,0]}},
- wristrock:{n:"Wrist & Toe Rocks",d:"On all fours, hands under the shoulders, fingers spread, toes tucked under. Slowly rock your shoulders forward over your hands, then rock back towards your heels. Keep the palms flat on the floor. Warms the wrists and stretches the toes and soles.",l:["Rock back","Shoulders past hands"],a:{h:[61,63],n:[53,65],hp:[32,76],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[62,78],w1:[70,90],e2:[63,78],w2:[71,90]},b:{h:[93,56],n:[85,61],hp:[54,63],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[78,76],w1:[70,90],e2:[79,76],w2:[71,90]}},
+ squatcalf:{n:"Squat to Calf Raise",d:"Silent jump: sit deep into a squat, then drive up explosively onto your toes with arms overhead, without leaving the floor. Lower down with control.",l:["Deep squat","Up on toes"],a:{h:[56,44],n:[56,54],hp:[46,72],k1:[64,74],f1:[58,90],k2:[65,75],f2:[59,90],e1:[68,56],w1:[80,56],e2:[69,57],w2:[81,57]},b:{h:[60,8],n:[60,18],hp:[60,48],k1:[60,66],f1:[62,86],k2:[61,66],f2:[63,86],e1:[64,8],w1:[66,-2],e2:[56,8],w2:[54,-2]}},
+stepburpee:{n:"Step-back Burpees",d:"Silent burpee: hands on the floor, step your feet back one by one into a plank, chest to the floor, push up, step forward one by one, stand up and rise onto your toes with arms overhead.",l:["Step back","Up on toes"],a:{h:[86,62],n:[78,64],hp:[50,70],k1:[36,78],f1:[22,90],k2:[52,80],f2:[56,90],e1:[78,77],w1:[78,90],e2:[79,77],w2:[79,90]},b:{h:[60,8],n:[60,18],hp:[60,48],k1:[60,66],f1:[62,86],k2:[61,66],f2:[63,86],e1:[64,8],w1:[66,-2],e2:[56,8],w2:[54,-2]}},
+stepjack:{n:"Step Jacks",d:"Silent jumping jack: step one leg out to the side while both arms go up overhead, step back in and arms down. Alternate sides, quick rhythm, stay light on the balls of your feet. Each step out counts.",l:["Feet together","Step out, arms up"],a:{h:[60,16],n:[60,26],hp:[60,54],k1:[60,72],f1:[60,90],k2:[61,72],f2:[61,90],e1:[62,40],w1:[63,54],e2:[58,40],w2:[57,54]},b:{h:[60,16],n:[60,26],hp:[60,54],k1:[60,72],f1:[60,90],k2:[70,72],f2:[78,90],e1:[70,14],w1:[76,2],e2:[50,14],w2:[44,2]}},
+stepsprawl:{n:"Step-in Sprawls",d:"Silent sprawl: start in a high plank. Step your feet forward to your hands one by one, stand up and stretch onto your toes with arms up. Hands down and step back into the plank.",l:["High plank","Up on toes"],a:PLANK,b:{h:[60,8],n:[60,18],hp:[60,48],k1:[60,66],f1:[62,86],k2:[61,66],f2:[63,86],e1:[64,8],w1:[66,-2],e2:[56,8],w2:[54,-2]}},
+crosscrunch:{n:"Standing Cross Crunch",d:"Stand tall, hands behind your head. Drive one knee up across your body and bring the opposite elbow to it. Alternate sides fast. Each knee counts.",l:["Right knee","Left knee"],a:{h:[60,16],n:[60,26],hp:[60,54],k1:[52,50],f1:[58,70],k2:[61,72],f2:[61,90],e1:[70,32],w1:[62,20],e2:[50,32],w2:[52,22]},b:{h:[58,20],n:[58,30],hp:[60,54],k1:[60,44],f1:[66,62],k2:[59,72],f2:[59,90],e1:[52,40],w1:[56,30],e2:[70,34],w2:[66,22]}},
+wristrock:{n:"Wrist & Toe Rocks",d:"On all fours, hands under the shoulders, fingers spread, toes tucked under. Slowly rock your shoulders forward over your hands, then rock back towards your heels. Keep the palms flat on the floor. Warms the wrists and stretches the toes and soles.",l:["Rock back","Shoulders past hands"],a:{h:[61,63],n:[53,65],hp:[32,76],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[62,78],w1:[70,90],e2:[63,78],w2:[71,90]},b:{h:[93,56],n:[85,61],hp:[54,63],k1:[44,89],f1:[24,88],k2:[45,89],f2:[25,88],e1:[78,76],w1:[70,90],e2:[79,76],w2:[71,90]}},
 skatershuffle:{n:"Skater Shuffle",d:"Skater on the left leg: the right leg crosses behind, slight forward lean. Step the right foot to the middle, bring the left foot next to it, then skater on the right leg. Back through the middle and skater left. One skater = one rep. Controlled, soft knees, no jumping.",l:["Skater left","Skater right"],a:{h:[38,30],n:[42,40],hp:[48,62],k1:[40,74],f1:[38,90],k2:[42,82],f2:[24,90],e1:[56,48],w1:[64,56],e2:[34,50],w2:[30,60]},b:{h:[82,30],n:[78,40],hp:[72,62],k1:[80,74],f1:[82,90],k2:[78,82],f2:[96,90],e1:[64,48],w1:[56,56],e2:[86,50],w2:[90,60]}},
 cossack:{n:"Cossack Squat",d:"Wide stance. Sit deep to one side, the other leg stays straight, toes up. Hold briefly, alternate sides.",l:["Wide stance","Deep to one side"],a:{h:[60,16],n:[60,26],hp:[60,54],k1:[70,72],f1:[80,90],k2:[50,72],f2:[40,90],e1:[68,36],w1:[62,42],e2:[52,36],w2:[58,42]},b:{h:[48,38],n:[47,48],hp:[42,74],k1:[30,70],f1:[34,90],k2:[68,81],f2:[96,88],e1:[54,58],w1:[50,62],e2:[42,58],w2:[46,62]}},
 spidey:{n:"Spider-Man Lunge",d:"From a plank, step one foot next to your hand. Rotate the inner arm up to the ceiling, hold 1-2 s, back to plank. Alternate sides.",l:["Plank","Foot in, arm up"],a:PLANK,b:{h:[88,58],n:[80,64],hp:[56,74],k1:[36,84],f1:[18,90],k2:[74,68],f2:[78,90],e1:[78,46],w1:[76,28],e2:[84,78],w2:[86,90]}},
@@ -314,12 +320,18 @@ const WO=[
  {id:"venus",n:"Uluwatu",loc:"Bali",R:r([1,2,3,4],()=>[S(50,"pushup"),S(20,"situp"),S(50,"squat")])}
 ];
 const reps=w=>w.R.flat().reduce((s,x)=>s+(x.k!=="rest"&&typeof x.n==="number"?x.n:0),0);
-const PTS={burpee:3,jump:2,pushup:2,pike:2,sprawl:2,divepush:2,lunge:1.5,standup:1.5,squatlunge:1.5,kneekick:1.5,squat:1,situp:1,leglever:1,climber:.5,jj:.5,highknee:.5,windmill:.5,kneeelbow:.5,lungewalk:20,frog:5};
+const PTS={burpee:3,jump:2,pushup:2,pike:2,sprawl:2,divepush:2,lunge:1.5,standup:1.5,squatlunge:1.5,kneekick:1.5,squat:1,situp:1,leglever:1,climber:.5,jj:.5,highknee:.5,windmill:.5,kneeelbow:.5,lungewalk:20,frog:5,squatcalf:1.5,stepburpee:2,stepjack:.5,stepsprawl:1.5,crosscrunch:.5};
 const score=w=>Math.round(w.R.flat().reduce((s,x)=>s+(x.k==="rest"?0:(typeof x.n==="number"?x.n:1)*(PTS[x.k]||1)),0));
 WO.sort((a,b)=>score(a)-score(b));
 const WARM={id:"warmup",n:"Warm-up",loc:"Before every strength session",wu:1,R:[[S(50,"highknee"),S(50,"jj"),S(10,"squatlunge"),S(20,"skatershuffle"),S(10,"windmill"),S(10,"kneekick","left"),S(10,"kneekick","right"),S(10,"sprawl"),S(20,"kneeelbow"),S(12,"spidey"),S(10,"wristrock"),S(10,"divepush"),S(12,"ninety")]]};
 const ALL=[WARM,...WO];
-const W=id=>ALL.find(x=>x.id===id);
+const SIL={jump:"squatcalf",burpee:"stepburpee",jj:"stepjack",sprawl:"stepsprawl",highknee:"crosscrunch"};
+const SILC={};
+const silentOf=w=>{if(!w)return w;if(!SILC[w.id])SILC[w.id]=Object.assign({},w,{id:w.id+"_s",n:w.n+" 🤫",base:w.id,silent:1,R:w.R.map(rd=>rd.map(x=>SIL[x.k]?Object.assign({},x,{k:SIL[x.k]}):x))});return SILC[w.id]};
+const W=id=>{if(typeof id==="string"&&id.slice(-2)==="_s")return silentOf(ALL.find(x=>x.id===id.slice(0,-2)));return ALL.find(x=>x.id===id)};
+let SILENT=false;try{SILENT=localStorage.getItem("lineup-silent")==="1"}catch(e){}
+const sid=id=>SILENT&&typeof id==="string"&&id.slice(-2)!=="_s"?id+"_s":id;
+const silBtn=()=>`<button class="silbtn${SILENT?" on":""}" data-sil="1"><span class="sw2"><i></i></span>🤫 Silent mode ${SILENT?"on":"off"}<small>${SILENT?"No jumps: quiet versions for the neighbours":"Tap for quiet versions without jumps"}</small></button>`;
 const lbl=x=>x.k==="rest"?`${x.n} s rest`:`${x.n} ${M[x.k].n}${x.x?" "+x.x:""}`;
 
 /* ---------- plan ---------- */
@@ -449,9 +461,9 @@ function sheetFor(k){
   if(sl.k==="cardio")body=`<label>Type</label><div class="seg" id="seg">${["Run","Bike","Swim"].map(x=>`<button aria-pressed="${x===CT}" data-ct="${x}">${x}</button>`).join("")}</div><div class="two"><div><label for="mn">Time (min)</label><input id="mn" type="number" inputmode="decimal" min="0" value="${esc(e.min||"")}"></div><div><label for="km">Distance (km)</label><input id="km" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(e.km||"")}"></div></div><label for="nt">Note (optional)</label><textarea id="nt" placeholder="How did it feel? Route, pace, anything worth noting…">${esc(e.note)}</textarea>`;
   if(sl.k==="free")body=`<label for="wh">What did you do?</label><input id="wh" maxlength="80" placeholder="e.g. skateboarding, yoga, football, gym" value="${esc(e.what||"")}"><label for="mn">Time (min)</label><input id="mn" type="number" inputmode="decimal" min="0" value="${esc(e.min||"")}"><label for="nt">Note (optional)</label><textarea id="nt" placeholder="How was it? Anything worth remembering…">${esc(e.note)}</textarea>`;
   if(sl.k==="stretch"){STV=e.stv||"";body=`<label>Choose your stretching · 15–25 min</label><div class="vch">${VIDS.map((u,i)=>`<a class="vbtn${String(i+1)===String(STV)?" on":""}" href="${u}" target="_blank" rel="noopener" data-stv="${i+1}"><span class="th"><img src="https://i.ytimg.com/vi/${u.split("v=")[1]}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i>▶</i></span><b>Video ${i+1}</b></a>`).join("")}<button type="button" class="vbtn${STV==="routine"?" on":""}" data-strt="1"><span class="th rt">${"<img src=\"img/st03.jpg\" alt=\"\" style=\"width:100%;height:100%;object-fit:contain;background:#fff\">"}</span><b>Lineup routine</b></button></div><p class="msg" id="stvmsg">${STV?(STV==="routine"?"You chose the Lineup routine.":"You chose video "+esc(STV)+"."):"Pick a follow-along video or the Lineup routine."}</p><div id="strt"${STV==="routine"?"":' class="hide"'}><button class="bigbtn" data-strun="1" style="width:100%;margin:6px 0 12px">Start routine · ~25 min</button>${STRETCH.map(stCard).join("")}</div>`}
-  if(sl.k==="str"){const w=W(sl.wo),runs=RUNS.filter(x=>x.g===w.id).slice(-4).reverse();
+  if(sl.k==="str"){const w=W(sid(sl.wo)),WU=W(sid("warmup")),runs=RUNS.filter(x=>x.g===w.id).slice(-4).reverse();
     body=`<p style="margin:10px 0 0">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}. Warm-up first, then the workout.</p>
-    <details class="wud"><summary>Warm-up · ${WARM.R[0].length} moves</summary><ol>${WARM.R[0].map(x=>`<li>${lbl(x)}</li>`).join("")}</ol></details>
+    ${silBtn()}<details class="wud"><summary>Warm-up · ${WU.R[0].length} moves</summary><ol>${WU.R[0].map(x=>`<li>${lbl(x)}</li>`).join("")}</ol></details>
     <label>The workout</label><div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
     <label>Your times</label>${runs.length?`<table class="tt">${runs.map(x=>`<tr><td>${esc(nice(dOf(x.date)))}</td><td class="n">${fmt(x.ms)}${x.ms===best(w.id)?'<span class="best">best</span>':""}</td></tr>`).join("")}</table>`:`<div class="empty">No time yet. This one will set the first.</div>`}`}
   let acts=`<div class="acts">`;
@@ -477,15 +489,15 @@ const stPic=(s,mir,still)=>s.img?`<div class="stimg"><div class="sw"${mir?' styl
 const stCard=s=>`<div class="m st"><h3>${s.n}</h3><div class="hold">${s.t}</div>${stPic(s)}<p>${s.d}</p></div>`;
 let WSEL=null;
 function renderWos(){
-  if(WSEL){const w=W(WSEL),runs=RUNS.filter(x=>x.g===w.id).slice().reverse(),b=best(w.id);
+  if(WSEL){const w=W(sid(WSEL)),runs=RUNS.filter(x=>x.g===w.id).slice().reverse(),b=best(w.id);
     $("wos").innerHTML=`<div class="det"><button class="back" data-wsel="">← All workouts</button><div style="color:var(--acc);font-weight:600;font-size:14px;margin-top:14px">${esc(w.loc)}</div><h1>${esc(w.n)}</h1>
     <div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}${w.big?" · big wave day":""}</div>
     <div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${w.R.length>1?"Round "+(i+1):"The set"}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
-    <p><button class="bigbtn" data-solo="${w.id}">Start</button></p>
+    ${silBtn()}<p><button class="bigbtn" data-solo="${w.base||w.id}">Start</button></p>
     ${boardHtml(w.id)}<h2 class="sech" style="font-size:28px">${CUR&&CUR!==ME?esc(PROF.name)+"\u2019s times":"Your times"}</h2>${runs.length?`<table class="tt"><tr><th>Date</th><th>Plan week</th><th class="n">Time</th><th class="n">vs best</th>${canDel()?"<th></th>":""}</tr>${runs.map(x=>{const n=dOf(x.date),wi=widxOf(n),inf=winfo(Math.max(0,wi));return `<tr><td>${esc(nice(n,{day:"numeric",month:"short",year:"2-digit"}))}</td><td>${wi<0?"before start":"C"+inf.cycle+" · W"+inf.wk}</td><td class="n">${fmt(x.ms)}${oldT(x)?"*":""}${x.ms===b?'<span class="best">best</span>':""}</td><td class="n">${x.ms===b?"–":"+"+fmt(x.ms-b)}</td>${canDel()?`<td class="n"><button class="rdel" data-rdel="${esc(x.id)}" aria-label="Delete time">🗑</button></td>`:""}</tr>`}).join("")}</table>${runs.some(oldT)?`<p class="msg">* ${w.id==="warmup"?"Measured with the shorter warm-up before 12 Dec 2026.":w.id==="kentauros"?"Measured with an older version of Jeffreys Bay.":"Measured before 11 Dec 2026, when rests still counted in the time."}</p>`:""}`:`<div class="empty">No times yet. Finish this workout once and your time shows up here.</div>`}</div>`;
     return}
-  $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5.</p><div class="grid">${ALL.map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
-  <h2 class="sech">The moves</h2><div class="mv">${Object.values(M).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><p class="msg" style="margin:-4px 0 10px">The Lineup routine: 18 stretches, about 25 minutes. Tap start once, it runs by itself with beeps.</p><p><button class="bigbtn" data-strun="0">Start stretching</button></p><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
+  $("wos").innerHTML=`<h2 class="sech" style="margin-top:6px">Workouts</h2><p class="msg" style="margin:-4px 0 12px">Score = how hard a workout is. Each rep counts by effort: burpees 3, jumps and pushups 2, lunges and standups 1.5, squats, situps and leg levers 1, climbers and jumping jacks 0.5. Silent: step-back burpees 2, squat to calf raise and step-in sprawls 1.5, step jacks and cross crunches 0.5.</p>${silBtn()}<div class="grid">${ALL.map(w=>W(sid(w.id))).map(w=>{const b=best(w.id),n=RUNS.filter(x=>x.g===w.id).length;return `<button class="pl${w.wu?" wu":""}" data-wsel="${w.base||w.id}"><div class="loc">${esc(w.loc)}</div><h2>${esc(w.n)}</h2><div class="meta">${w.R.length} ${w.R.length>1?"rounds":"round"} · ${reps(w)} reps · score ${score(w)}${w.big?" · big wave":""}</div><div class="pb"><span>${n?n+"× done":"No time yet"}</span><b>${b!=null?fmt(b):"–"}</b></div></button>`}).join("")}</div>
+  <h2 class="sech">The moves</h2><div class="mv">${[...new Set(ALL.map(w=>W(sid(w.id))).flatMap(w=>w.R.flat().map(x=>x.k)))].filter(k=>M[k]).map(k=>M[k]).map(m=>`<div class="m"><h3>${m.n}</h3>${frames(m)}<p>${m.d}</p></div>`).join("")}</div><h2 class="sech">Stretching</h2><p class="msg" style="margin:-4px 0 10px">The Lineup routine: 18 stretches, about 25 minutes. Tap start once, it runs by itself with beeps.</p><p><button class="bigbtn" data-strun="0">Start stretching</button></p><div class="mv">${STRETCH.map(stCard).join("")}</div>`;
 }
 
 /* ---------- stats ---------- */
@@ -615,10 +627,10 @@ const GLOB=[{id:"wo",i:"img/b_wo.png",e:"💯",n:"Workouts",u:"workouts",g:[1,10
 let TV=null;
 function niceN(v){if(v<10)return 10;const e=Math.pow(10,Math.floor(Math.log10(v)));let b=e,d=1e18;[1,1.5,2,2.5,3,4,5,6,7.5,10].forEach(s=>{const x=s*e;if(Math.abs(x-v)<d){d=Math.abs(x-v);b=x}});return b}
 function tiersFor(k){if(TOV[k])return TOV[k];if(!TV){TV={};const add=(w,f)=>w.R.forEach(rd=>rd.forEach(s=>{if(s.k!=="rest"&&typeof s.n==="number")TV[s.k]=(TV[s.k]||0)+s.n*f}));WO.forEach(w=>add(w,2/WO.length));add(WARM,2)}
-  const v=TV[k]||5,t=[4.3,13,26,52].map(f=>niceN(v*f));for(let i=1;i<4;i++)if(t[i]<=t[i-1])t[i]=niceN(t[i-1]*2);return t}
+  const orig=Object.keys(SIL).find(o=>SIL[o]===k),v=TV[k]||(orig&&TV[orig])||5,t=[4.3,13,26,52].map(f=>niceN(v*f));for(let i=1;i<4;i++)if(t[i]<=t[i-1])t[i]=niceN(t[i-1]*2);return t}
 const dnOf=d=>Math.round(Date.parse(d+"T00:00:00Z")/864e5);
 function troStats(){const t={};let tot=0,wo=0;const wk=new Set();
-  RUNS.forEach(x=>{const w=x.g==="warmup"?((x.rt||0)<3?OLDWARM:(x.wu||0)<2?WARMC:(x.wu||0)<3?WARM2:WARM):W(x.g);if(x.date)wk.add(Math.floor((dnOf(x.date)+3)/7));if(!w||!w.R)return;if(x.g!=="warmup")wo++;w.R.forEach(rd=>rd.forEach(s=>{if(s.k==="rest"||!M[s.k]||typeof s.n!=="number")return;t[s.k]=(t[s.k]||0)+s.n;tot+=s.n}))});
+  RUNS.forEach(x=>{const w=x.g==="warmup"?((x.rt||0)<3?OLDWARM:(x.wu||0)<2?WARMC:(x.wu||0)<3?WARM2:WARM):W(x.g);if(x.date)wk.add(Math.floor((dnOf(x.date)+3)/7));if(!w||!w.R)return;if(!(W(x.g)||{}).wu)wo++;w.R.forEach(rd=>rd.forEach(s=>{if(s.k==="rest"||!M[s.k]||typeof s.n!=="number")return;t[s.k]=(t[s.k]||0)+s.n;tot+=s.n}))});
   let smin=0;Object.values(E).forEach(e=>{if(e.done&&e.date)wk.add(Math.floor((dnOf(e.date)+3)/7));if(e.k==="stretch"&&e.done&&e.stv==="routine")smin+=e.min||23});
   const cw=Math.floor((today()+3)/7);let w=wk.has(cw)?cw:cw-1,sk=0;while(wk.has(w)){sk++;w--}
   return {t,tot,wo,smin,sk}}
@@ -678,7 +690,7 @@ function stFinish(){clearInterval(tick);troCheck();const ms=Math.round(now());R.
   if(R.slotKey){const sl=findSlot(R.slotKey);const e=Object.assign({key:R.slotKey,date:R.slotKey.split("|")[0],k:"stretch"},E[R.slotKey]||{},{done:true,stv:"routine",min:Math.round(ms/60000)});if(sl&&sl.extra)e.extra=true;putE(e)}const NT=troCheck();
   $("rnd").textContent="Finished";$("stp").textContent="";$("nx").textContent="";$("cur").className="";
   $("cur").innerHTML=`${qHtml(qPick(QSTRETCH,"st"))}<div class="res"><div class="w">Stretching</div><div class="t">${fmt(ms)}</div><div class="m1">Done. Well stretched.</div><div class="m2">${R.slotKey?"Ticked off in your plan.":"Tip: start it from the plan and it gets ticked off by itself."}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p>`;confetti(NT.length?220:70)}
-function startRun(ids,slotKey){R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
+function startRun(ids,slotKey){ids=ids.map(sid);R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
 function beginWo(){const w=W(R.q[R.qi]),steps=[];$("skipwu").classList.toggle("hide",!(w.wu&&R.q.length>R.qi+1));w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
   Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");showReady();clearInterval(tick);tick=setInterval(loop,100)}
 function showReady(){const w=R.w,s=R.steps[0],m=M[s.k];
@@ -722,6 +734,7 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.wk!==undefined){VIEW=d.wk==="0"?cwk():Math.max(minW(),VIEW+Number(d.wk));renderPlan()}
   else if(d.ck){const sl=findSlot(d.ck),e=Object.assign({key:d.ck,date:d.ck.split("|")[0],k:sl.k},E[d.ck]||{});if(sl.extra){e.extra=true;e.wo=sl.wo}if(sl.wo)e.wo=sl.wo;e.done=!e.done;putE(e);renderPlan()}
   else if(d.op)sheetFor(d.op);
+  else if(d.sil){SILENT=!SILENT;try{localStorage.setItem("lineup-silent",SILENT?"1":"0")}catch(e){}if(SK&&!$("ov").classList.contains("hide"))sheetFor(SK);render()}
   else if(d.run){closeSheet();startRun(["warmup",findSlot(d.run).wo],d.run)}
   else if(d.solo)startRun([d.solo],null);
   else if(d.thr){closeSheet();startRun([d.thr],null)}
@@ -781,7 +794,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.42",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.43",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
