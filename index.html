@@ -194,7 +194,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .seg button{background:var(--card);border:1.5px solid var(--line);font-weight:600}
 .seg button[aria-pressed=true]{background:var(--cardio);color:#fff;border-color:var(--cardio)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .pri.full{flex:1 1 100%}
 .acts .pri{background:var(--ink);color:var(--bg);font-weight:700;padding:0 20px;flex:1}
 .acts .sec{background:var(--card);border:1.5px solid var(--line);font-weight:600;padding:0 16px}
 .acts .del{color:var(--acc);font-weight:600;padding:0 12px}
@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.46 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.47 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -233,8 +233,8 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .cur.rest{background:var(--soft);text-align:center}.cur.rest .n{color:var(--ink)}
 .cur.mid{text-align:center}.cur.mid h2{margin:8px 0}
 .nx{font-size:14px;color:var(--mut)}.nx b{color:var(--ink)}
-.ctl{display:grid;grid-template-columns:auto auto 1fr;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
-.ctl .sm{background:var(--card);border:1.5px solid var(--line);padding:0 14px;font-weight:600}
+.ctl{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
+.ctl .sm{background:var(--card);border:1.5px solid var(--line);padding:0 14px;font-weight:600}.ctl #back{font-size:26px;padding:0 16px}.ctl .sm.dis{opacity:.35}.ctl.nob{grid-template-columns:auto auto 1fr}.ctl.nob #back{display:none}
 .ctl .go{background:var(--acc);color:#fff;font-family:"Big Shoulders Display",Archivo,sans-serif;font-weight:900;font-size:28px;min-height:68px}
 .paused .clock{opacity:.4}
 .res{border:3px solid var(--ink);border-radius:20px;padding:22px;text-align:center;background:var(--card)}
@@ -246,7 +246,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
   <div class="rbar"><div class="in"><div class="clock" id="clock">0:00</div><div class="ri"><b id="rnd"></b><span id="stp"></span></div></div></div>
   <div class="pg"><i id="pbar"></i></div>
   <div class="rb"><div id="cur"></div><div class="nx" id="nx"></div>
-  <div class="ctl" id="ctl"><button class="sm" id="quit">Quit</button><button class="sm" id="pause">Pause</button><button class="go" id="go">NEXT</button></div><button class="skipwu hide" id="skipwu">Skip warm-up ›</button></div>
+  <div class="ctl" id="ctl"><button class="sm" id="quit">Quit</button><button class="sm" id="pause">Pause</button><button class="sm" id="back" aria-label="Back">‹</button><button class="go" id="go">NEXT</button></div><button class="skipwu hide" id="skipwu">Skip warm-up ›</button></div>
 </section>
 
 <script>
@@ -478,9 +478,9 @@ function sheetFor(k){
     body=`<p style="margin:10px 0 0">${w.plyo?"2 blocks × 3 rounds":w.R.length+" "+(w.R.length>1?"rounds":"round")} · ${reps(w)} reps · score ${score(w)}${w.eq?" · "+w.eq:""}. Warm-up first, then the workout.</p>
     ${w.plyo?`<p class="msg">💥 Best before surfing, or a few hours after. Fresh legs, better jumps. Listen to your body: skip it when knees, shins or Achilles hurt.</p>`:silBtn()}<details class="wud"><summary>Warm-up · ${WU.R[0].length} moves</summary><ol>${WU.R[0].map(x=>`<li>${lbl(x)}</li>`).join("")}</ol></details>
     <label>The workout</label><div class="rounds">${w.R.map((rd,i)=>`<div class="rd"><h3>${rd.lab||(w.R.length>1?"Round "+(i+1):"The set")}</h3><ol>${rd.map(x=>`<li class="${x.k==="rest"?"rest":""}">${lbl(x)}</li>`).join("")}</ol></div>`).join("")}</div>
-    <label>Your times</label>${runs.length?`<table class="tt">${runs.map(x=>`<tr><td>${esc(nice(dOf(x.date)))}</td><td class="n">${fmt(x.ms)}${x.ms===best(w.id)?'<span class="best">best</span>':""}</td></tr>`).join("")}</table>`:`<div class="empty">No time yet. This one will set the first.</div>`}`}
+    ${w.plyo?`<label>Done</label><p class="msg">${RUNS.filter(x=>x.g===w.id).length}× done</p>`:`<label>Your times</label>${runs.length?`<table class="tt">${runs.map(x=>`<tr><td>${esc(nice(dOf(x.date)))}</td><td class="n">${fmt(x.ms)}${x.ms===best(w.id)?'<span class="best">best</span>':""}</td></tr>`).join("")}</table>`:`<div class="empty">No time yet. This one will set the first.</div>`}`}`}
   let acts=`<div class="acts">`;
-  if(isWo(sl.k))acts+=`<button class="pri" data-run="${esc(k)}">Start warm-up + workout</button><button class="sec" data-mark="${esc(k)}">${e.done?"Mark as not done":"Done without timer"}</button>`;
+  if(isWo(sl.k))acts+=`<button class="pri full" data-run="${esc(k)}">Start warm-up + workout</button><button class="sec" data-mark="${esc(k)}">${e.done?"Mark as not done":"Done without timer"}</button>`;
   else acts+=`<button class="pri" data-save="1">${e.done?"Save":"Save & mark done"}</button>${e.done?`<button class="sec" data-undo="1">Not done</button>`:""}`;
   if(sl.extra)acts+=`<button class="del" data-del="${esc(k)}">Remove</button>`;
   const cur=dOf(sl.date),mon=cur-(((cur-D0)%7)+7)%7,orig=sl.extra?null:dOf(k.split("|")[0]);
@@ -695,7 +695,7 @@ function beep(long,hi){buzz(long?300:90);
     if(AC&&AC.state!=="closed")AC.resume()}catch(e){}
   try{if(HA){const a=long?HA.lg:hi?HA.hi:HA.lo;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
 function startStretch(slotKey){audioOn();const steps=[];STRETCH.forEach((x,ei)=>x.s.forEach(([lab,sec],si)=>steps.push({ei,lab,sec,si,ns:x.s.length})));
-  R={st:true,slotKey,steps,i:0,acc:0,t0:Date.now(),paused:false,pausedAt:0,mid:false};wakeOn();$("run").classList.remove("hide");document.body.style.overflow="hidden";$("ctl").classList.remove("hide");stReady();clearInterval(tick);tick=setInterval(stLoop,100)}
+  R={st:true,slotKey,steps,i:0,acc:0,t0:Date.now(),paused:false,pausedAt:0,mid:false};wakeOn();$("run").classList.remove("hide");document.body.style.overflow="hidden";$("ctl").classList.remove("hide");$("ctl").classList.add("nob");stReady();clearInterval(tick);tick=setInterval(stLoop,100)}
 const SREADY=10;
 const stLbl=s=>STRETCH[s.ei].n+(s.lab?" · "+s.lab:"");
 function stHead(){const s=R.steps[R.i];$("rnd").textContent="Stretching";$("stp").textContent=`${s.ei+1}/${STRETCH.length}${s.lab?" · "+s.lab:""}`;$("pbar").style.width=(R.i/R.steps.length*100)+"%";
@@ -718,7 +718,7 @@ function stFinish(){clearInterval(tick);troCheck();const ms=Math.round(now());R.
   $("cur").innerHTML=`${qHtml(qPick(QSTRETCH,"st"))}<div class="res"><div class="w">Stretching</div><div class="t">${fmt(ms)}</div><div class="m1">Done. Well stretched.</div><div class="m2">${R.slotKey?"Ticked off in your plan.":"Tip: start it from the plan and it gets ticked off by itself."}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p>`;confetti(NT.length?220:70)}
 function startRun(ids,slotKey){ids=ids.map(sid);R={q:ids,qi:0,slotKey,res:[]};wakeOn();beginWo();$("run").classList.remove("hide");document.body.style.overflow="hidden"}
 function beginWo(){const w=W(R.q[R.qi]),steps=[];$("skipwu").classList.toggle("hide",!(w.wu&&R.q.length>R.qi+1));w.R.forEach((rd,ri)=>rd.forEach((x,si)=>steps.push(Object.assign({},x,{ri,si,len:rd.length}))));
-  Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");showReady();clearInterval(tick);tick=setInterval(loop,100)}
+  Object.assign(R,{w,steps,i:0,acc:0,t0:Date.now(),paused:false,inRest:false,restEnd:0,pausedAt:0,mid:false,ready:true,readyEnd:Date.now()+READY*1000,lastBuzz:99});$("ctl").classList.remove("hide");$("ctl").classList.remove("nob");showReady();clearInterval(tick);tick=setInterval(loop,100)}
 function showReady(){const w=R.w,s=R.steps[0],m=M[s.k];
   $("rnd").textContent=w.wu?"Warm-up":(w.R[0].lab?w.R[0].lab.replace("Round ",""):`Round 1/${w.R.length}`);$("stp").textContent=(w.wu?"":esc(w.n)+" · ")+"Get ready";$("pbar").style.width="0%";$("clock").textContent="0:00";
   $("cur").className="cur ready";$("cur").innerHTML=`<p class="rdy">Get ready · starts in</p><div class="n" id="cd">${READY}</div><p class="rdy">First up</p><h2>${s.n}${typeof s.n==="number"?"×":""} ${m.n}${s.x?" "+s.x:""}</h2>${frames(m)}<p>${m.d}</p>`;
@@ -748,7 +748,7 @@ function finishWo(){$("skipwu").classList.add("hide");clearInterval(tick);troChe
   const thr=othB&&ms<othB.ms&&(prev==null||othB.ms<prev)?esc((ATHS[othB.u]&&ATHS[othB.u].name)||"the leader"):null;
   const q=w.plyo?qPick(QUOTES,"wo"):sitQuote({w:w.n,throne:thr,pb:prev!=null&&ms<prev?fmt(prev-ms):null,first:prev==null});
   $("cur").innerHTML=`${qHtml(q)}<div class="res"><div class="w">${esc(w.n)}</div><div class="t">${w.plyo?"✓":fmt(ms)}</div><div class="m1">${m1}</div><div class="m2">${m2}</div></div>${troHtml(NT)}<p style="margin-top:14px"><button class="bigbtn" id="endrun">Back to plan</button></p><p class="msg">Stretching is next on the plan.</p>`;$("nx").textContent="";confetti(NT.length?220:90)}
-function endRun(){clearInterval(tick);wakeOff();R=null;if(FB&&ME)setTimeout(checkThrones,2500);$("run").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("paused");$("pause").textContent="Pause";render()}
+function endRun(){clearInterval(tick);wakeOff();R=null;if(FB&&ME)setTimeout(checkThrones,2500);$("run").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("paused");$("pause").textContent="Pause";$("pause").classList.remove("dis");$("back").classList.remove("dis");render()}
 
 /* ---------- events ---------- */
 let TAB="plan";
@@ -808,19 +808,23 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(b.id==="nxw"){R.qi++;beginWo()}
   else if(b.id==="endrun")endRun();
 });
-$("go").onclick=next;
+let lastGo=0;
+function pauseUI(){const p=!!(R&&R.paused);if(p){if(!R.goTxt)R.goTxt=$("go").textContent;$("go").textContent="RESUME";$("pause").textContent="Pause";$("pause").classList.add("dis");$("back").classList.add("dis")}else{if(R&&R.goTxt){$("go").textContent=R.goTxt;R.goTxt=""}$("pause").classList.remove("dis");$("back").classList.remove("dis")}}
+$("go").onclick=()=>{if(!R)return;if(R.paused){$("pause").onclick(null,1);return}const t=Date.now();if(t-lastGo<700)return;lastGo=t;next()};
+function prevStep(){if(!R||R.st||R.mid||R.paused||R.ready)return;if(R.i<=0)return;if(R.inRest){R.inRest=false;R.t0=Date.now()}let i=R.i-1;while(i>0&&R.steps[i].k==="rest")i--;if(R.steps[i].k==="rest")return;R.i=i;lastGo=Date.now();step()}
+$("back").onclick=prevStep;
 document.addEventListener("input",e=>{if(e.target.id==="delw"){const g=$("delgo");if(g)g.disabled=e.target.value.trim().toUpperCase()!=="DELETE"}});
 document.addEventListener("submit",e=>{if(e.target.id==="lform")doLogin(e);if(e.target.id==="pform")saveProfile(e)});
 document.addEventListener("change",e=>{if(e.target.id==="ath"){switchTo(e.target.value);return}if(e.target.id==="rsf"&&e.target.files[0]){restoreBackup(e.target.files[0]);e.target.value=""}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-$("skipwu").onclick=()=>{if(!R||R.st||!R.w||!R.w.wu||R.q.length<=R.qi+1)return;clearInterval(tick);R.qi++;R.paused=false;$("pause").textContent="Pause";document.body.classList.remove("paused");beginWo()};
-$("pause").onclick=()=>{if(!R)return;if(R.st)audioOn();if(R.st&&!R.mid){if(R.paused){R.phEnd+=Date.now()-R.pausedAt;R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);return}if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused)};
+$("skipwu").onclick=()=>{if(!R||R.st||!R.w||!R.w.wu||R.q.length<=R.qi+1)return;clearInterval(tick);R.qi++;R.paused=false;R.goTxt="";pauseUI();$("pause").textContent="Pause";document.body.classList.remove("paused");beginWo()};
+$("pause").onclick=(e,force)=>{if(!R)return;if(R.paused&&!force)return;if(R.st)audioOn();if(R.st&&!R.mid){if(R.paused){R.phEnd+=Date.now()-R.pausedAt;R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);pauseUI();return}if(R.paused){if(R.ready)R.readyEnd+=Date.now()-R.pausedAt;else if(R.inRest)R.restEnd+=Date.now()-R.pausedAt;else R.t0=Date.now();R.paused=false;$("pause").textContent="Pause"}else{R.acc=now();R.pausedAt=Date.now();R.paused=true;$("pause").textContent="Resume"}document.body.classList.toggle("paused",R.paused);pauseUI()};
 $("quit").onclick=endRun;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.contains("hide"))closeSheet();if(R&&!R.mid&&(e.code==="Space"||e.key==="Enter")&&!e.target.closest("button,textarea,input")){e.preventDefault();next()}});
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.46",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.47",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
