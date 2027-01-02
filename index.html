@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.48 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.49 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -352,7 +352,7 @@ const EXC=[["storm","🌪","Storm",0],["big","🌊","Too big",0],["flat","🫥",
 const EXG=["The conditions","The beach","Life"];
 const excOf=id=>EXC.find(x=>x[0]===id);
 const excTxt=e=>{const x=excOf(e.exc);return x?x[1]+" "+(x[0]==="other"&&e.excn?e.excn:x[2]):""};
-const EXQ={surf:["Not your fault. The ocean said no today. 🌊","Smart call. Good surfers read the ocean, not the plan.","The waves will be back. So will you."],sick:["Get well. Your body comes first.","Listening to your body is part of training."],school:["School first. The ocean will wait.","Brains need training too. 📚"],other:["Life happens. Back at it next time."]};
+const EXQ={surf:["The ocean said no today. 🌊","Smart call. Good surfers read the ocean, not the plan.","The waves will be back. So will you."],sick:["Get well. Your body comes first.","Listening to your body is part of training."],school:["School first. The ocean will wait.","Brains need training too. 📚"],other:["Life happens. Back at it next time."]};
 const T=[
  [{k:"surf",s:"Duna Surf Club"},{k:"stretch"}],
  [{k:"surf"},{k:"str",p:0},{k:"stretch"}],
@@ -437,7 +437,7 @@ function renderPlan(){
   for(let d=0;d<7;d++){const n=mon+d;if(n<first)continue;const sl=slotsOf(n);
     h+=`<section class="day${n===t?" now":""}"><div class="dh"><h3>${nice(n,{weekday:"long"})}<small>${nice(n,{day:"numeric",month:"short"})}</small>${n===t?'<span class="nowb">Today</span>':""}</h3><button class="plus" data-add="${n}" aria-label="Add a session">+</button></div>`;
     h+=sl.map(x=>{const e=E[x.key]||{},c=CAT[x.k];
-      const ex=!e.done&&e.exc;return `<div class="it${e.done?" done":""}${ex?" exc":""}" style="--c:${c[1]}"><button class="ck" data-ck="${esc(x.key)}" aria-label="Done">${ex?`<span class="exi">${excOf(e.exc)[1]}</span>`:CHECK}</button><button class="bd" data-op="${esc(x.key)}"><b>${isWo(x.k)?"Warm-up + "+esc(W(x.wo).n):c[0]}${x.extra?'<span class="tag">extra</span>':""}${x.from?'<span class="tag">moved</span>':""}</b><span>${x.from?"from "+esc(nice(dOf(x.from),{weekday:"short"}))+" · ":""}${ex?esc(excTxt(e))+" · not your fault":esc(subOf(x))}</span></button>${isWo(x.k)&&!ex?`<button class="go-s" data-run="${esc(x.key)}">Start</button>`:"<span></span>"}</div>`}).join("");
+      const ex=!e.done&&e.exc;return `<div class="it${e.done?" done":""}${ex?" exc":""}" style="--c:${c[1]}"><button class="ck" data-ck="${esc(x.key)}" aria-label="Done">${ex?`<span class="exi">${excOf(e.exc)[1]}</span>`:CHECK}</button><button class="bd" data-op="${esc(x.key)}"><b>${isWo(x.k)?"Warm-up + "+esc(W(x.wo).n):c[0]}${x.extra?'<span class="tag">extra</span>':""}${x.from?'<span class="tag">moved</span>':""}</b><span>${x.from?"from "+esc(nice(dOf(x.from),{weekday:"short"}))+" · ":""}${ex?esc(excTxt(e)):esc(subOf(x))}</span></button>${isWo(x.k)&&!ex?`<button class="go-s" data-run="${esc(x.key)}">Start</button>`:"<span></span>"}</div>`}).join("");
     if(!sl.length)h+=`<div class="it" style="grid-template-columns:1fr;color:var(--mut);font-size:14px;padding:10px 14px">Nothing yet. Tap + to add a session.</div>`;
     h+=`</section>`}
   $("plan").innerHTML=h;
@@ -766,7 +766,7 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   const b=ev.target.closest("button");if(!b){if(ev.target===$("ov"))closeSheet();return}const d=b.dataset;
   if(d.tab)setTab(d.tab);
   else if(d.wk!==undefined){VIEW=d.wk==="0"?cwk():Math.max(minW(),VIEW+Number(d.wk));renderPlan()}
-  else if(d.ck){const sl=findSlot(d.ck),e=Object.assign({key:d.ck,date:d.ck.split("|")[0],k:sl.k},E[d.ck]||{});if(sl.extra){e.extra=true;e.wo=sl.wo}if(sl.wo)e.wo=sl.wo;if(e.exc&&!e.done){delete e.exc;delete e.excn;e.done=false;putE(e);renderPlan();return}e.done=!e.done;putE(e);renderPlan()}
+  else if(d.ck){const sl=findSlot(d.ck),e=Object.assign({key:d.ck,date:d.ck.split("|")[0],k:sl.k},E[d.ck]||{});if(sl.extra){e.extra=true;e.wo=sl.wo}if(sl.wo)e.wo=sl.wo;if(e.exc&&!e.done){delete e.exc;delete e.excn;e.done=true;putE(e);renderPlan();return}e.done=!e.done;if(e.done){delete e.exc;delete e.excn}putE(e);renderPlan()}
   else if(d.op)sheetFor(d.op);
   else if(d.sil){SILENT=!SILENT;try{localStorage.setItem("lineup-silent",SILENT?"1":"0")}catch(e){}if(SK&&!$("ov").classList.contains("hide"))sheetFor(SK);render()}
   else if(d.run){closeSheet();startRun(["warmup",findSlot(d.run).wo],d.run)}
@@ -781,13 +781,13 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.ct){CT=d.ct;for(const x of document.querySelectorAll("#seg button"))x.setAttribute("aria-pressed",x.dataset.ct===CT)}
   else if(d.save||d.undo){const sl=findSlot(SK),e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k},E[SK]||{});if(sl.extra)e.extra=true;
     const nt=$("nt");if(nt)e.note=nt.value.trim().slice(0,2000);if(sl.k==="cardio"){e.ctype=CT;e.min=$("mn").value;e.km=$("km").value}if(sl.k==="free"){e.what=$("wh").value.trim().slice(0,80);e.min=$("mn").value}if(sl.k==="stretch"&&STV)e.stv=STV;
-    e.done=!d.undo;putE(e);closeSheet();renderPlan()}
+    e.done=!d.undo;if(e.done){delete e.exc;delete e.excn}putE(e);closeSheet();renderPlan()}
   else if(d.cg){const sl=findSlot(SK),surf=sl.k==="surf"||sl.k==="heat";$("cgbox").innerHTML=`<label>Why couldn't you go?</label>${EXG.map((g,gi)=>gi<2&&!surf?"":`<div class="cgg">${g}</div><div class="chips">${EXC.filter(x=>x[3]===gi).map(x=>`<button data-exc="${x[0]}">${x[1]} ${x[2]}</button>`).join("")}</div>`).join("")}<div id="cgo" class="hide"><input id="cgn" maxlength="40" placeholder="What happened?"><button class="pri" data-exc="other" data-exs="1" style="margin-top:8px">Save</button></div>`;$("cgbox").scrollIntoView({behavior:"smooth",block:"nearest"})}
   else if(d.exc){if(d.exc==="other"&&!d.exs){$("cgo").classList.remove("hide");$("cgn").focus();return}const sl=findSlot(SK),e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k,s:sl.s},sl.wo?{wo:sl.wo}:{},E[SK]||{});e.done=false;e.exc=d.exc;if(d.exc==="other"){const v=($("cgn").value||"").trim();if(v)e.excn=v;else delete e.excn}else delete e.excn;putE(e);renderPlan();{const cb=document.querySelector("[data-cg]");if(cb)cb.classList.add("hide")}
     const g=excOf(d.exc)[3],ql=g<2?EXQ.surf:EXQ[d.exc]||EXQ.other,q=ql[Math.floor(Math.random()*ql.length)],n=dOf(sl.date);
-    $("cgbox").innerHTML=`<div class="cgdone"><p class="q">${esc(q)}</p><p class="msg">Saved as “${esc(excTxt(e))}”. It doesn't count against your week or your streak.</p><label>Did something else instead? (optional)</label><div class="chips"><button data-addk="free" data-n="${n}">Free training</button><button data-addk="stretch" data-n="${n}">Stretching</button><button data-addk="plyo" data-n="${n}">The Box</button></div><p><button class="sec" data-close="1" style="margin-top:10px">Close</button></p></div>`}
+    $("cgbox").innerHTML=`<div class="cgdone"><p class="q">${esc(q)}</p><p class="msg">Saved as “${esc(excTxt(e))}”. It doesn't count against your week or your streak. Went after all? Just tick it off.</p><label>Did something else instead? (optional)</label><div class="chips"><button data-addk="free" data-n="${n}">Free training</button><button data-addk="stretch" data-n="${n}">Stretching</button><button data-addk="plyo" data-n="${n}">The Box</button></div><p><button class="sec" data-close="1" style="margin-top:10px">Close</button></p></div>`}
   else if(d.cgu){const e=Object.assign({},E[SK]);delete e.exc;delete e.excn;putE(e);renderPlan();sheetFor(SK)}
-  else if(d.mark){const sl=findSlot(d.mark),e=Object.assign({key:d.mark,date:d.mark.split("|")[0],k:sl.k,wo:sl.wo},E[d.mark]||{});if(sl.extra)e.extra=true;e.done=!e.done;putE(e);closeSheet();renderPlan()}
+  else if(d.mark){const sl=findSlot(d.mark),e=Object.assign({key:d.mark,date:d.mark.split("|")[0],k:sl.k,wo:sl.wo},E[d.mark]||{});if(sl.extra)e.extra=true;e.done=!e.done;if(e.done){delete e.exc;delete e.excn}putE(e);closeSheet();renderPlan()}
   else if(d.mv||d.mvp){const t=d.mv||$("mvdt").value;if(!t||dOf(t)<PREP)return;const sl=findSlot(SK);const e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k,s:sl.s},sl.wo?{wo:sl.wo}:{},E[SK]||{});
     if(sl.extra){e.extra=true;e.date=t}else e.mv=(t===SK.split("|")[0]?null:t);putE(e);closeSheet();renderPlan()}
   else if(d.del){delE(d.del);closeSheet();renderPlan()}
@@ -837,7 +837,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.48",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.49",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
