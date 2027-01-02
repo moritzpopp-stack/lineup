@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.45 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.46 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -597,12 +597,12 @@ async function exportPdf(){
     const cw=Math.max(0,widxOf(today())),i=winfo(cw),tt=totals();
     doc.setFillColor(20,21,24);doc.rect(0,0,210,30,"F");doc.setFillColor(255,24,142);doc.rect(0,30,210,1.2,"F");doc.setTextColor(255,255,255);line("Lineup · Training stats",16,20,1);y=25;line(PROF.name+" · exported "+nice(today(),{day:"numeric",month:"long",year:"numeric"})+" · "+(FREE?"Free plan":widxOf(today())<0?"Prep week, plan starts "+nice(D0,{day:"numeric",month:"long"}):"Cycle "+i.cycle+", week "+i.wk+"/12, block "+i.block),16,10);doc.setTextColor(20,21,24);y=42;
     line("Totals",16,13,1);nl(7);
-    [["Surf sessions",tt.surf],["Heat simulations",tt.heat],["Strength sessions",tt.str],["Cardio sessions",tt.cardio+"  ("+Math.round(tt.min)+" min, "+Math.round(tt.km*10)/10+" km)"],["Stretching sessions",tt.stretch],["Free training",tt.free],FREE?["Sessions in total",Object.values(E).filter(e=>e.done).length]:["Week streak (75%+)",streak()]].forEach(([a,b])=>{line(a,16);line(b,90);nl()});
-    nl(4);line("Weeks",16,13,1);nl(7);line("Week",16,9,1);line("Dates",36,9,1);line("Done",92,9,1);line("Surf",116,9,1);line("Strength",136,9,1);line("Cardio",160,9,1);line("Stretch",180,9,1);nl();
+    [["Surf sessions",tt.surf],["Heat simulations",tt.heat],["Strength sessions",tt.str],["Plyo sessions",tt.plyo],["Cardio sessions",tt.cardio+"  ("+Math.round(tt.min)+" min, "+Math.round(tt.km*10)/10+" km)"],["Stretching sessions",tt.stretch],["Free training",tt.free],FREE?["Sessions in total",Object.values(E).filter(e=>e.done).length]:["Week streak (75%+)",streak()]].forEach(([a,b])=>{line(a,16);line(b,90);nl()});
+    nl(4);line("Weeks",16,13,1);nl(7);line("Week",16,9,1);line("Dates",36,9,1);line("Done",92,9,1);line("Surf",112,9,1);line("Strength",128,9,1);line("Plyo",148,9,1);line("Cardio",164,9,1);line("Stretch",182,9,1);nl();
     if(FREE){for(let w=Math.max(minW(),cwk()-11);w<=cwk();w++){const s=weekStats(w),mon=D0+w*7;line("Week",16,9);line(nice(mon,{day:"numeric",month:"short"})+" – "+nice(mon+6,{day:"numeric",month:"short"}),36,9);line(s.extra+" sessions",92,9);nl(5)}}
     else{const s=weekStats(-1);if(s.extra){line("Prep week",16,9);line(nice(PREP,{day:"numeric",month:"short"})+" – "+nice(D0-1,{day:"numeric",month:"short"}),36,9);line(s.extra+" sessions",92,9);nl(5)}}
     if(!FREE)for(let w=0;w<=(widxOf(today())<0?-1:cw);w++){const s=weekStats(w),f=winfo(w),mon=D0+w*7,c=k=>s.c[k]?s.c[k][0]+"/"+s.c[k][1]:"–";
-      line("C"+f.cycle+" W"+f.wk+(f.deload?" easy":""),16,9);line(nice(mon,{day:"numeric",month:"short"})+" – "+nice(mon+6,{day:"numeric",month:"short"}),36,9);line(s.pct+"%"+(s.extra?" +"+s.extra:""),92,9);line(c("surf"),116,9);line(c("str"),136,9);line(c("cardio"),160,9);line(c("stretch"),180,9);nl(5)}
+      line("C"+f.cycle+" W"+f.wk+(f.deload?" easy":""),16,9);line(nice(mon,{day:"numeric",month:"short"})+" – "+nice(mon+6,{day:"numeric",month:"short"}),36,9);line(s.pct+"%"+(s.extra?" +"+s.extra:""),92,9);line(c("surf"),112,9);line(c("str"),128,9);line(c("plyo"),148,9);line(c("cardio"),164,9);line(c("stretch"),182,9);nl(5)}
     nl(4);line("Workout times",16,13,1);nl(7);line("Workout",16,9,1);line("Done",80,9,1);line("Last",100,9,1);line("Best",125,9,1);line("All times",150,9,1);nl();
     ALL.forEach(w=>{const rr=RUNS.filter(x=>x.g===w.id);line(w.n,16,9);line(rr.length,80,9);line(rr.length?fmt(rr[rr.length-1].ms):"–",100,9);line(fmt(best(w.id)),125,9);line(rr.slice(-5).map(x=>fmt(x.ms)).join(", ")||"–",150,9);nl(5)});
     const notes=Object.values(E).filter(e=>e.done&&e.note).sort((a,b)=>a.date<b.date?1:-1).slice(0,25);
@@ -820,7 +820,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.45",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.46",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
