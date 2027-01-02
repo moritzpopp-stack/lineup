@@ -810,7 +810,7 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
 });
 let lastGo=0;
 function pauseUI(){const p=!!(R&&R.paused);if(p){if(!R.goTxt)R.goTxt=$("go").textContent;$("go").textContent="RESUME";$("pause").textContent="Pause";$("pause").classList.add("dis");$("back").classList.add("dis")}else{if(R&&R.goTxt){$("go").textContent=R.goTxt;R.goTxt=""}$("pause").classList.remove("dis");$("back").classList.remove("dis")}}
-$("go").onclick=()=>{if(!R)return;if(R.paused){$("pause").onclick(null,1);return}const t=Date.now();if(t-lastGo<700)return;lastGo=t;next()};
+$("go").onclick=()=>{if(!R)return;if(R.paused){$("pause").onclick(null,1);return}const t=Date.now();if(t-lastGo<(window.LINEUP_NODEB?0:700))return;lastGo=t;next()};
 function prevStep(){if(!R||R.st||R.mid||R.paused||R.ready)return;if(R.i<=0)return;if(R.inRest){R.inRest=false;R.t0=Date.now()}let i=R.i-1;while(i>0&&R.steps[i].k==="rest")i--;if(R.steps[i].k==="rest")return;R.i=i;lastGo=Date.now();step()}
 $("back").onclick=prevStep;
 document.addEventListener("input",e=>{if(e.target.id==="delw"){const g=$("delgo");if(g)g.disabled=e.target.value.trim().toUpperCase()!=="DELETE"}});
