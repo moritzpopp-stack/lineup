@@ -95,14 +95,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .cats{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px;color:var(--mut)}
 .cats span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--c)}
 .start-note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.day.dragging{overflow:visible}
 .day.now{border:2px solid var(--ink)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px 14px}
 .dh h3{font-size:24px}
 .dh h3 small{font-family:Archivo,sans-serif;font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}
 .dh .nowb{font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px;font-family:Archivo,sans-serif}
 .plus{width:44px;font-size:24px;font-weight:600;color:var(--mut);border:1.5px dashed var(--line)}
-.it{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:6px 10px 6px 8px;border-top:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;background:var(--card)}.it.drag{z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.22);border-radius:12px;transition:box-shadow .15s;transform-origin:center}.dragging .it:not(.drag){transition:none}
 .ck{width:40px;height:40px;min-height:40px;border-radius:50%;border:2.5px solid var(--c);display:grid;place-items:center;margin:auto}
 .ck svg{width:20px;height:20px;opacity:0}
 .it.done .ck{background:var(--c)}.it.done .ck svg{opacity:1}
@@ -206,7 +206,7 @@ table.tt td.n,table.tt th.n{text-align:right;font-variant-numeric:tabular-nums;w
 .wlist small{color:var(--mut);font-weight:500}
 .sh ul.tips{margin:6px 0 0;padding-left:18px;font-size:15px}
 </style>
-<footer class="ver">Lineup v3.49 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
+<footer class="ver">Lineup v3.50 · 2 Jan 2027<span id="updw" class="hide"> · <button id="upd" class="updb">Check for update</button></span></footer>
 <div id="ov" class="ov hide"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <style>
@@ -381,7 +381,8 @@ function slotsOf(n){
   if(n>=PLYO0&&(dow===2||(dow===5&&!inf.deload&&inf.block<3))){const s={key:key+"|"+T[dow].length,date:key,k:"plyo",wo:"thebox"};if(!(E[s.key]&&E[s.key].mv&&E[s.key].mv!==key))base.splice(dow===2?Math.min(1,base.length):Math.max(base.length-1,0),0,s)}
   const mvin=Object.values(E).filter(e=>!e.extra&&e.mv===key&&e.key.split("|")[0]!==key).sort((a,b)=>a.key<b.key?-1:1).map(e=>({key:e.key,date:key,k:e.k,wo:e.wo,s:e.s,from:e.key.split("|")[0]}));
   const ex=Object.values(E).filter(e=>e.extra&&e.date===key).sort((a,b)=>a.ts-b.ts).map(e=>({key:e.key,date:key,k:e.k,wo:e.wo,extra:1}));
-  return base.concat(mvin,ex);
+  const all=base.concat(mvin,ex),ov=(s,i)=>{const e=E[s.key];return e&&typeof e.ord==="number"?e.ord:1000+i};
+  return all.map((s,i)=>[ov(s,i),i,s]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 }
 
 /* ---------- data ---------- */
@@ -421,11 +422,12 @@ function renderHead(){const t=today(),w=widxOf(t),nm=CUR?`<b>${esc(PROF.name)}</
 
 /* ---------- plan view ---------- */
 const CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+let DG=null,DGT=null,DGswallow=0;
 function weekStats(w){let tot=0,done=0,extra=0,exc=0;const c={};
   for(let d=0;d<7;d++){const n=D0+w*7+d;if(n<PREP)continue;for(const sl of slotsOf(n)){const ok=!!(E[sl.key]&&E[sl.key].done);c[sl.k]=c[sl.k]||[0,0];
     if(sl.extra){if(ok){extra++;c[sl.k][0]++}continue}if(!ok&&E[sl.key]&&E[sl.key].exc){exc++;continue}tot++;c[sl.k][1]++;if(ok){done++;c[sl.k][0]++}}}
   return{tot,done,extra,exc,c,pct:tot?Math.round(done/tot*100):(exc?100:0)}}
-function renderPlan(){
+function renderPlan(){if(DG||DGT)return;
   const w=VIEW,i=winfo(Math.max(0,w)),t=today(),s=weekStats(w),mon=D0+w*7,first=Math.max(mon,PREP),prep=w<0||FREE,atMin=w<=minW();
   let h=prep?`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week"${atMin?' disabled style="opacity:.3"':""}>‹</button><div class="t"><b>${FREE?"Week of "+nice(mon,{day:"numeric",month:"short"}):"Prep week"}</b><span>${nice(first,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · ${FREE?"free plan":"build your own sessions"}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`:`<div class="wnav"><button class="ar" data-wk="-1" aria-label="Previous week">‹</button><div class="t"><b>Week ${i.wk} · Block ${i.block}${i.deload?'<span class="pill">easy</span>':""}</b><span>${nice(mon,{day:"numeric",month:"short"})} – ${nice(mon+6,{day:"numeric",month:"short"})} · Cycle ${i.cycle}</span></div><button class="ar" data-wk="1" aria-label="Next week">›</button></div>`;
   if(w!==cwk())h+=`<button class="today" data-wk="0">Back to this week</button>`;
@@ -762,6 +764,28 @@ function endRun(){clearInterval(tick);wakeOff();R=null;if(FB&&ME)setTimeout(chec
 let TAB="plan";
 function render(){renderHead();if(TAB==="plan")renderPlan();if(TAB==="wos")renderWos();if(TAB==="stats"){renderStats();if(ISCOACH&&FB){loadInvite().then(c=>{const el=$("invc");if(el&&!el.value)el.value=c});loadInvites()}}}
 function setTab(t){TAB=t;if(t==="wos"&&FB&&AUTHU)loadBoard().then(()=>{if(TAB==="wos")renderWos()});for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",b.dataset.tab===t);for(const k of["plan","wos","stats"])$(k).classList.toggle("hide",k!==t);render();scrollTo(0,0)}
+
+/* ---------- reorder sessions in a day (hold + drag) ---------- */
+function dgStart(row,y){const sec=row.parentNode;DG={row,sec,y0:y,top0:row.offsetTop};row.classList.add("drag");sec.classList.add("dragging");try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function dgMove(y){if(!DG)return;const{row,sec}=DG;const its=[...sec.querySelectorAll(":scope>.it")];
+  for(const o of its){if(o===row)continue;const r=o.getBoundingClientRect(),m=r.top+r.height/2;const rr=row.getBoundingClientRect();
+    if(o.offsetTop<row.offsetTop&&y<m){sec.insertBefore(row,o);break}
+    if(o.offsetTop>row.offsetTop&&y>m){sec.insertBefore(row,o.nextSibling);break}}
+  row.style.transform=`translateY(${y-DG.y0-(row.offsetTop-DG.top0)}px)`}
+function dgEnd(){if(!DG)return;const{row,sec}=DG;row.classList.remove("drag");sec.classList.remove("dragging");row.style.transform="";DG=null;DGswallow=Date.now();
+  const keys=[...sec.querySelectorAll(":scope>.it [data-op]")].map(b=>b.dataset.op);
+  keys.forEach((k,i)=>{const cur=E[k];if(cur&&cur.ord===i)return;const sl=findSlot(k);if(!sl)return;const e=Object.assign({key:k,date:k.split("|")[0],k:sl.k},sl.s?{s:sl.s}:{},sl.wo?{wo:sl.wo}:{},sl.extra?{extra:true,date:sl.date}:{},cur||{});e.ord=i;putE(e)});renderPlan()}
+function dgCancel(){clearTimeout(DGT);DGT=null}
+const dgRow=t=>{const r=t&&t.closest&&t.closest("#plan .it");return r&&r.querySelector("[data-op]")&&r.parentNode.querySelectorAll(":scope>.it [data-op]").length>1?r:null};
+document.addEventListener("touchstart",ev=>{const r=dgRow(ev.target);if(!r||ev.touches.length>1)return;const t=ev.touches[0];const x0=t.clientX,y0=t.clientY;DGT=setTimeout(()=>{DGT=null;dgStart(r,y0)},400);r._x0=x0;r._y0=y0;r._dg=1},{passive:true});
+document.addEventListener("touchmove",ev=>{const t=ev.touches[0];if(DG){ev.preventDefault();dgMove(t.clientY);return}if(DGT){const r=dgRow(ev.target);if(!r||Math.abs(t.clientX-r._x0)>8||Math.abs(t.clientY-r._y0)>8)dgCancel()}},{passive:false});
+document.addEventListener("touchend",()=>{dgCancel();if(DG)dgEnd()},{passive:true});
+document.addEventListener("touchcancel",()=>{dgCancel();if(DG)dgEnd()},{passive:true});
+document.addEventListener("mousedown",ev=>{if(ev.button)return;const r=dgRow(ev.target);if(!r)return;const x0=ev.clientX,y0=ev.clientY;DGT=setTimeout(()=>{DGT=null;dgStart(r,y0)},400);
+  const mv=e=>{if(DG){e.preventDefault();dgMove(e.clientY)}else if(DGT&&(Math.abs(e.clientX-x0)>6||Math.abs(e.clientY-y0)>6))dgCancel()},up=()=>{dgCancel();if(DG)dgEnd();removeEventListener("mousemove",mv);removeEventListener("mouseup",up)};
+  addEventListener("mousemove",mv);addEventListener("mouseup",up)});
+document.addEventListener("click",ev=>{if(Date.now()-DGswallow<400&&ev.target.closest("#plan")){ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener("contextmenu",ev=>{if(ev.target.closest&&ev.target.closest("#plan .it"))ev.preventDefault()});
 document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]");if(va){STV=va.dataset.stv;const r=$("strt");if(r)r.classList.add("hide");for(const x of document.querySelectorAll(".vbtn"))x.classList.toggle("on",x===va);const mm=$("stvmsg");if(mm)mm.textContent="You chose video "+STV+". Tap Save when you\u2019re done.";return}
   const b=ev.target.closest("button");if(!b){if(ev.target===$("ov"))closeSheet();return}const d=b.dataset;
   if(d.tab)setTab(d.tab);
@@ -789,7 +813,7 @@ document.addEventListener("click",ev=>{const va=ev.target.closest("a[data-stv]")
   else if(d.cgu){const e=Object.assign({},E[SK]);delete e.exc;delete e.excn;putE(e);renderPlan();sheetFor(SK)}
   else if(d.mark){const sl=findSlot(d.mark),e=Object.assign({key:d.mark,date:d.mark.split("|")[0],k:sl.k,wo:sl.wo},E[d.mark]||{});if(sl.extra)e.extra=true;e.done=!e.done;if(e.done){delete e.exc;delete e.excn}putE(e);closeSheet();renderPlan()}
   else if(d.mv||d.mvp){const t=d.mv||$("mvdt").value;if(!t||dOf(t)<PREP)return;const sl=findSlot(SK);const e=Object.assign({key:SK,date:SK.split("|")[0],k:sl.k,s:sl.s},sl.wo?{wo:sl.wo}:{},E[SK]||{});
-    if(sl.extra){e.extra=true;e.date=t}else e.mv=(t===SK.split("|")[0]?null:t);putE(e);closeSheet();renderPlan()}
+    delete e.ord;if(sl.extra){e.extra=true;e.date=t}else e.mv=(t===SK.split("|")[0]?null:t);putE(e);closeSheet();renderPlan()}
   else if(d.del){delE(d.del);closeSheet();renderPlan()}
   else if(d.wsel!==undefined){WSEL=d.wsel||null;renderWos();scrollTo(0,0)}
   else if(b.id==="exp")exportPdf();
@@ -837,7 +861,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").classList.
 render();
 
 /* ---------- app updates (installed web app) ---------- */
-const APPV="3.49",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
+const APPV="3.50",CANUPD=/github\.io$/.test(location.hostname)&&"serviceWorker" in navigator;
 async function checkUpdate(manual){const m=$("upd");
   try{if(manual&&m)m.textContent="Checking…";const r=await fetch("./index.html?check="+Date.now(),{cache:"no-store"});const t=await r.text();const v=(t.match(/const APPV="([\d.]+)"/)||[])[1]||"";
     if(v&&v!==APPV){NEWV=v;if(manual)return doUpdate();if(!R)render()}else if(manual&&m){m.textContent="You have the latest version";setTimeout(()=>{if($("upd"))$("upd").textContent="Check for update"},2500)}}
